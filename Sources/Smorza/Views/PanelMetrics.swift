@@ -9,8 +9,6 @@ enum PanelMetrics {
     static let iconSize: CGFloat = 28
     static let rowSpacing: CGFloat = 14
     static let rowHeight: CGFloat = 44
-    /// Rows shown before the app list starts to scroll.
-    static let visibleRows = 6
     /// Smallest comfortable click target for the round buttons.
     static let hitTarget: CGFloat = 28
 }

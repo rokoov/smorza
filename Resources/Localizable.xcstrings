@@ -23,6 +23,12 @@
             "state": "translated",
             "value": "${action}: ${app}"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${action}: ${app}"
+          }
         }
       }
     },
@@ -48,6 +54,12 @@
             "state": "translated",
             "value": "%@ nije spojen"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は接続されていません"
+          }
         }
       }
     },
@@ -69,6 +81,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ nije spojen, svira na zadanom izlazu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は接続されていません。システムのデフォルトで再生します。"
           }
         }
       }
@@ -92,6 +110,12 @@
             "state": "translated",
             "value": "Glasnoća za %@"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の音量"
+          }
         }
       }
     },
@@ -113,6 +137,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Radnja"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクション"
           }
         }
       }
@@ -136,6 +166,12 @@
             "state": "translated",
             "value": "Sve aplikacije"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのアプリ"
+          }
         }
       }
     },
@@ -157,6 +193,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uključite Smorzu u Postavkama sustava → Općenito → Stavke za prijavu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システム設定 → 一般 → ログイン項目と機能拡張で Smorza を許可してください。"
           }
         }
       }
@@ -180,6 +222,12 @@
             "state": "translated",
             "value": "Aplikacija"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリ"
+          }
         }
       }
     },
@@ -201,6 +249,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Izgled"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外観"
           }
         }
       }
@@ -224,6 +278,12 @@
             "state": "translated",
             "value": "Aplikacije se ovdje pojavljuju dok sviraju."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音を再生中のアプリはここに表示されます。"
+          }
         }
       }
     },
@@ -245,6 +305,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kao prije"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元に戻しました"
           }
         }
       }
@@ -268,6 +334,12 @@
             "state": "translated",
             "value": "Odustani"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
         }
       }
     },
@@ -289,6 +361,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Provjeri ažuriranja…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートを確認…"
           }
         }
       }
@@ -312,6 +390,12 @@
             "state": "translated",
             "value": "Automatski provjeravaj ažuriranja"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動でアップデートを確認"
+          }
         }
       }
     },
@@ -333,6 +417,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Provjera…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認しています…"
           }
         }
       }
@@ -356,6 +446,12 @@
             "state": "translated",
             "value": "Nastavi"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
         }
       }
     },
@@ -377,6 +473,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kopiraj dijagnostiku"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "診断をコピー"
           }
         }
       }
@@ -400,6 +502,12 @@
             "state": "translated",
             "value": "Kopiranje dijagnostike…"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "診断をコピーしています…"
+          }
         }
       }
     },
@@ -421,6 +529,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Obriši"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
           }
         }
       }
@@ -444,6 +558,12 @@
             "state": "translated",
             "value": "Uređaj"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイス"
+          }
         }
       }
     },
@@ -465,6 +585,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dijagnostika kopirana"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "診断をクリップボードにコピーしました"
           }
         }
       }
@@ -488,6 +614,12 @@
             "state": "translated",
             "value": "Gotovo"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
         }
       }
     },
@@ -509,6 +641,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Svaki uređaj pamti i svoju glasnoću."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスはそれぞれの音量を維持します。"
           }
         }
       }
@@ -532,6 +670,12 @@
             "state": "translated",
             "value": "Završi solo"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "単独再生を終了"
+          }
         }
       }
     },
@@ -553,6 +697,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Svaka aplikacija dobiva svoju glasnoću, utišavanje i izlaz."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリそれぞれに独自の音量やミュート、出力設定があります。"
           }
         }
       }
@@ -576,6 +726,12 @@
             "state": "translated",
             "value": "Fiksno"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定"
+          }
         }
       }
     },
@@ -597,6 +753,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fiksna glasnoća"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量は固定です"
           }
         }
       }
@@ -620,6 +782,12 @@
             "state": "translated",
             "value": "Zaboravi %@"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を記憶しない"
+          }
         }
       }
     },
@@ -641,6 +809,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Svakoj aplikaciji vraća prijašnje stanje"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのアプリのミュート設定を前の状態に戻す"
           }
         }
       }
@@ -664,6 +838,12 @@
             "state": "translated",
             "value": "Svakoj aplikaciji vraća stanje zvuka od prije radnje „Utišaj sve aplikacije”."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"すべてのアプリをミュート\" を実行する前の状態に戻します。"
+          }
         }
       }
     },
@@ -685,6 +865,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Držite Option da biste umjesto toga mijenjali glasnoću Maca."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代わりに option キーを押し続けると Mac の音量を変更できます。"
           }
         }
       }
@@ -708,6 +894,12 @@
             "state": "translated",
             "value": "Ignoriraj %@"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を除外"
+          }
         }
       }
     },
@@ -729,6 +921,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ignorirane aplikacije"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除外したアプリ"
           }
         }
       }
@@ -752,6 +950,12 @@
             "state": "translated",
             "value": "U Postavkama sustava otvorite Privatnost i sigurnost, zatim Snimanje zaslona i zvuka sustava, i uključite Smorzu pod Samo snimanje zvuka sustava. Zatim pokušajte ponovno."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システム設定 → プライバシーとセキュリティ → 画面収録とシステムオーディオ録音 → システムオーディオ録音のみ で Smorza をオンにしてください。それからもう一度お試しください。"
+          }
         }
       }
     },
@@ -773,6 +977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "U dijalogu koji prikaže macOS kliknite Dozvoli."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS が表示するダイアログで \"許可する\" をクリックしてください。"
           }
         }
       }
@@ -796,6 +1006,12 @@
             "state": "translated",
             "value": "Saznajte više"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細"
+          }
         }
       }
     },
@@ -817,6 +1033,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pomakni %@ dolje"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を下げる"
           }
         }
       }
@@ -840,6 +1062,12 @@
             "state": "translated",
             "value": "Pomakni %@ gore"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を上げる"
+          }
         }
       }
     },
@@ -861,6 +1089,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utišaj"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミュートする"
           }
         }
       }
@@ -884,6 +1118,12 @@
             "state": "translated",
             "value": "Utišaj %@"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ をミュートする"
+          }
         }
       }
     },
@@ -905,6 +1145,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Radnja zvuka"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミュートの動作"
           }
         }
       }
@@ -928,6 +1174,12 @@
             "state": "translated",
             "value": "Utišaj sve"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてミュート"
+          }
         }
       }
     },
@@ -949,6 +1201,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utišaj sve aplikacije"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのアプリをミュート"
           }
         }
       }
@@ -972,6 +1230,12 @@
             "state": "translated",
             "value": "Utišaj aplikaciju"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリをミュート"
+          }
         }
       }
     },
@@ -993,6 +1257,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utišaj sve aplikacije"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのアプリをミュートする"
           }
         }
       }
@@ -1016,6 +1286,12 @@
             "state": "translated",
             "value": "Utišaj aplikacije koje nisu u ovom miksu"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このミキサーにないアプリをミュートする"
+          }
         }
       }
     },
@@ -1037,6 +1313,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utišaj aplikaciju koja svira"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中のアプリをミュートする"
           }
         }
       }
@@ -1060,6 +1342,12 @@
             "state": "translated",
             "value": "Utišaj · Option-klik za solo"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミュート · 単独再生は option キーを押しながらクリック"
+          }
         }
       }
     },
@@ -1081,6 +1369,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utišano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミュートしました"
           }
         }
       }
@@ -1104,6 +1398,12 @@
             "state": "translated",
             "value": "Utišava sve aplikacije ovdje"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここにあるすべてのアプリをミュート"
+          }
         }
       }
     },
@@ -1125,6 +1425,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utišava sve aplikacije u Smorzi. „Vrati zvuk svim aplikacijama” svakoj vraća prijašnje stanje."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza 内のすべてのアプリをミュートします。\"すべてのアプリをミュート解除\" を実行すると、各アプリのミュート設定が元に戻ります。"
           }
         }
       }
@@ -1148,6 +1454,12 @@
             "state": "translated",
             "value": "Utišava aplikaciju u Smorzi, vraća joj zvuk ili prebacuje utišavanje."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza 内でアプリをミュートやミュート解除、またはミュートを切り替えます。"
+          }
         }
       }
     },
@@ -1169,6 +1481,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Naziv, npr. Igranje ili Sastanak"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaming や Meeting などの分かりやすい名前です"
           }
         }
       }
@@ -1192,6 +1510,12 @@
             "state": "translated",
             "value": "Za hvatanje tipki potrebna je Pristupačnost."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを捕捉するには \"アクセシビリティ\" での設定が必要です。"
+          }
         }
       }
     },
@@ -1213,6 +1537,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nema dijaloga? Otvorite Postavke sustava"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダイアログがありませんか? システム設定を開いてください。"
           }
         }
       }
@@ -1236,6 +1566,12 @@
             "state": "translated",
             "value": "Još nema profila"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだプロファイルがありません"
+          }
         }
       }
     },
@@ -1257,6 +1593,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nije spojen"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続されていません"
           }
         }
       }
@@ -1280,6 +1622,12 @@
             "state": "translated",
             "value": "Nije pokrenuta"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行されません"
+          }
         }
       }
     },
@@ -1301,6 +1649,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ništa ne svira"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中のものはありません"
           }
         }
       }
@@ -1324,6 +1678,12 @@
             "state": "translated",
             "value": "Obavijesti i upozorenja"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知とアラート"
+          }
         }
       }
     },
@@ -1345,6 +1705,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otvorite Privatnost"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシー設定を開く"
           }
         }
       }
@@ -1368,6 +1734,12 @@
             "state": "translated",
             "value": "Otvorite Postavke sustava"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システム設定を開く"
+          }
         }
       }
     },
@@ -1389,6 +1761,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otvori pri prijavi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン時に起動する"
           }
         }
       }
@@ -1412,6 +1790,12 @@
             "state": "translated",
             "value": "Otvori ili zatvori mikser"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミキサーを開閉する"
+          }
         }
       }
     },
@@ -1433,6 +1817,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Izlaz"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出力先"
           }
         }
       }
@@ -1456,6 +1846,12 @@
             "state": "translated",
             "value": "Izlazni uređaj"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出力デバイス"
+          }
         }
       }
     },
@@ -1477,6 +1873,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Izlaz za %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の出力"
           }
         }
       }
@@ -1500,6 +1902,12 @@
             "state": "translated",
             "value": "Izlazna glasnoća, %@"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出力音量: %@"
+          }
         }
       }
     },
@@ -1521,6 +1929,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Iza oznake: pojačanje iznad 100 %"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マークを超えるとブーストが 100% を超えます"
           }
         }
       }
@@ -1544,6 +1958,12 @@
             "state": "translated",
             "value": "Prikvači"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピンで留める"
+          }
         }
       }
     },
@@ -1565,6 +1985,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prikvačena"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピン留め済み"
           }
         }
       }
@@ -1588,6 +2014,12 @@
             "state": "translated",
             "value": "Pusti ${app} na ${device}"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${app} を ${device} で再生"
+          }
         }
       }
     },
@@ -1609,6 +2041,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sviraj solo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "単独再生する"
           }
         }
       }
@@ -1632,6 +2070,12 @@
             "state": "translated",
             "value": "Svira"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中"
+          }
         }
       }
     },
@@ -1653,6 +2097,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Svira na %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ で再生"
           }
         }
       }
@@ -1676,6 +2126,12 @@
             "state": "translated",
             "value": "Svira na zadanom izlazu. Kliknite za drugi uređaj."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムのデフォルトで再生します。クリックすると他の再生デバイスを選べます。"
+          }
         }
       }
     },
@@ -1697,6 +2153,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profili"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロファイル"
           }
         }
       }
@@ -1720,6 +2182,12 @@
             "state": "translated",
             "value": "Trenutno tiha"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今は静かです"
+          }
         }
       }
     },
@@ -1741,6 +2209,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zatvori"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了"
           }
         }
       }
@@ -1764,6 +2238,12 @@
             "state": "translated",
             "value": "Desnim klikom na aplikaciju u mikseru odaberite Ignoriraj: Smorza tada ne dira njezin zvuk i ne prikazuje je."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミキサーでアプリを右クリックして \"除外\" を選択してください。音量はそのままで表示されなくなります。"
+          }
         }
       }
     },
@@ -1785,6 +2265,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spremi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
           }
         }
       }
@@ -1808,6 +2294,12 @@
             "state": "translated",
             "value": "Spremi trenutni miks…"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在のミキサーを保存…"
+          }
         }
       }
     },
@@ -1829,6 +2321,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spremi trenutni miks"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在のミキサーを保存します"
           }
         }
       }
@@ -1852,6 +2350,12 @@
             "state": "translated",
             "value": "Pogledajte kod koji to radi"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この処理を行うコードを見る"
+          }
         }
       }
     },
@@ -1873,6 +2377,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Šalje aplikaciju na izlazni uređaj u Smorzi ili je vraća na zadani izlaz."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza の出力デバイスにアプリを送信するか、システムデフォルトに戻します。"
           }
         }
       }
@@ -1896,6 +2406,12 @@
             "state": "translated",
             "value": "Postavi glasnoću za ${app} na ${volume} %"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${app} の音量を ${volume}% に設定"
+          }
         }
       }
     },
@@ -1917,6 +2433,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Postavi izlaz aplikacije"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリの出力を設定"
           }
         }
       }
@@ -1940,6 +2462,12 @@
             "state": "translated",
             "value": "Postavi izlazni uređaj aplikacije"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出力デバイスを設定"
+          }
         }
       }
     },
@@ -1961,6 +2489,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Postavi glasnoću aplikacije"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリの音量を設定"
           }
         }
       }
@@ -1984,6 +2518,12 @@
             "state": "translated",
             "value": "Postavlja glasnoću aplikacije u Smorzi, od 0 do 100 posto."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza でアプリの音量を 0 から 100% の範囲で設定します。"
+          }
         }
       }
     },
@@ -2005,6 +2545,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Postavke"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
           }
         }
       }
@@ -2028,6 +2574,12 @@
             "state": "translated",
             "value": "Postavke…"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定…"
+          }
         }
       }
     },
@@ -2049,6 +2601,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prečaci"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショートカット"
           }
         }
       }
@@ -2072,6 +2630,12 @@
             "state": "translated",
             "value": "Prikaži Obavijesti i upozorenja"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知とアラートを表示"
+          }
         }
       }
     },
@@ -2093,6 +2657,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ponovno prikaži dobrodošlicu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ようこそダイアログを再度表示"
           }
         }
       }
@@ -2116,6 +2686,12 @@
             "state": "translated",
             "value": "Prikaži izlaznu glasnoću u traci izbornika"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューバーに出力ボリュームを表示"
+          }
         }
       }
     },
@@ -2137,6 +2713,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automatsko stišavanje tijekom poziva, profili i limiter za svaku aplikaciju."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話時の自動音量調整やアプリごとに音量範囲を設定し、それらをプロファイルで管理します。"
           }
         }
       }
@@ -2160,6 +2742,12 @@
             "state": "translated",
             "value": "Smorza Pro: uskoro, jednokratno 2,99 $"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza Pro は近日公開で買い切り価格 $2.99 です。"
+          }
         }
       }
     },
@@ -2181,6 +2769,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Postavke Smorze"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza 設定"
           }
         }
       }
@@ -2204,6 +2798,12 @@
             "state": "translated",
             "value": "Smorza još ne može mijenjati glasnoću aplikacija"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza は現時点でアプリの音量を変更できません"
+          }
         }
       }
     },
@@ -2225,6 +2825,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Smorza ne čuje druge aplikacije"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza は他のアプリの音を聞き取れません"
           }
         }
       }
@@ -2248,6 +2854,12 @@
             "state": "translated",
             "value": "Smorza više ne dira zvuk ove aplikacije i ne prikazuje je. Ignorirane aplikacije su u postavkama."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza はこのアプリの音量をそのままにし、表示しなくなります。設定には除外したアプリの一覧が表示されます。"
+          }
         }
       }
     },
@@ -2269,6 +2881,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Smorza je u traci izbornika. Kliknite %@ da otvorite mikser."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza はメニューバー上にあります。%@ をクリックしてミキサーを開いてください。"
           }
         }
       }
@@ -2292,6 +2910,12 @@
             "state": "translated",
             "value": "Smorza, sve aplikacije utišane"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza, すべてのアプリがミュートされています"
+          }
         }
       }
     },
@@ -2313,6 +2937,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Smorza, izlaz na %lld %%"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza, 出力音量は %lld%% です"
           }
         }
       }
@@ -2336,6 +2966,12 @@
             "state": "translated",
             "value": "Smorza, izlaz utišan"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza, 出力はミュートされています"
+          }
         }
       }
     },
@@ -2357,6 +2993,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Solo · %lld%%"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "単独 · %lld%%"
           }
         }
       }
@@ -2380,6 +3022,12 @@
             "state": "translated",
             "value": "Prestani ignorirati"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除外をやめる"
+          }
         }
       }
     },
@@ -2401,6 +3049,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prestani ignorirati %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の除外をやめる"
           }
         }
       }
@@ -2424,6 +3078,12 @@
             "state": "translated",
             "value": "Prebaci na prvi spojeni uređaj s popisa"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以下の接続済みデバイスの中から最初のデバイスに切り替える"
+          }
         }
       }
     },
@@ -2445,6 +3105,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zadano u sustavu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムデフォルト"
           }
         }
       }
@@ -2468,6 +3134,12 @@
             "state": "translated",
             "value": "Zadano u sustavu (%@)"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムデフォルト (%@)"
+          }
         }
       }
     },
@@ -2489,6 +3161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Glasnoća upozorenja iz Postavki sustava > Zvuk, za upozorenja i zvukove obavijesti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システム設定 > サウンドの設定にあるアラートおよび通知音の音量"
           }
         }
       }
@@ -2512,6 +3190,12 @@
             "state": "translated",
             "value": "Glasnoću Maca"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac の音量"
+          }
         }
       }
     },
@@ -2533,6 +3217,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Odabrani uređaj"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択されたデバイス"
           }
         }
       }
@@ -2556,6 +3246,12 @@
             "state": "translated",
             "value": "Aplikaciju koja svira"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中のアプリ"
+          }
         }
       }
     },
@@ -2577,6 +3273,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aplikacija koja svira je ona koja je zadnja počela svirati, ili aplikacija u prvom planu kad ništa ne svira."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"再生中のアプリ\" とは最後に再生を開始したアプリ、または何も再生されていない場合は最前面にあるアプリを指します。"
           }
         }
       }
@@ -2600,6 +3302,12 @@
             "state": "translated",
             "value": "Ova verzija nema ključ za ažuriranje pa se ne može sama ažurirati."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このビルドには更新キーが存在しないため自己更新できません。"
+          }
         }
       }
     },
@@ -2621,6 +3329,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oboji klizače bojom aplikacije"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各アプリの色に合わせてスライダーを着色"
           }
         }
       }
@@ -2644,6 +3358,12 @@
             "state": "translated",
             "value": "Da bi promijenila glasnoću aplikacije, Smorza propušta njezin zvuk kroz sebe, što macOS naziva snimanjem zvuka sustava. Smorza to koristi samo za to: ništa se nikad ne snima, ne sprema i ne šalje."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリの音量を変更する際に Smorza はそのアプリの音を自身を通じて再生します。これは macOS で \"システムオーディオ録音\" と呼ばれているものです。Smorzaは この機能を音量変更の目的のみに使用し、いかなる音も録音・保存・送信されることはありません。"
+          }
         }
       }
     },
@@ -2665,6 +3385,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prebaci utišavanje"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミュートを切り替え"
           }
         }
       }
@@ -2688,6 +3414,12 @@
             "state": "translated",
             "value": "Pokušajte ponovno"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再試行"
+          }
         }
       }
     },
@@ -2709,6 +3441,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uključite Smorzu pod Privatnost i sigurnost → Snimanje zaslona i zvuka sustava → Samo snimanje zvuka sustava, pa pokušajte ponovno. Do tada sve aplikacije sviraju punom glasnoćom."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーとセキュリティ で Smorza を有効にし、画面収録とシステムオーディオ録音 → システムオーディオ録音のみ を選択し、再度お試しください。それまで、すべてのアプリは最大音量で再生されます。"
           }
         }
       }
@@ -2732,6 +3470,12 @@
             "state": "translated",
             "value": "Stišaj aplikaciju koja svira"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中のアプリの音量を下げる"
+          }
         }
       }
     },
@@ -2753,6 +3497,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pojačaj aplikaciju koja svira"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中のアプリの音量を上げる"
           }
         }
       }
@@ -2776,6 +3526,12 @@
             "state": "translated",
             "value": "Vrati zvuk"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミュート解除"
+          }
         }
       }
     },
@@ -2797,6 +3553,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vrati zvuk za %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ をミュート解除"
           }
         }
       }
@@ -2820,6 +3582,12 @@
             "state": "translated",
             "value": "Vrati sve"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてミュート解除"
+          }
         }
       }
     },
@@ -2841,6 +3609,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vrati zvuk svim aplikacijama"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのアプリをミュート解除"
           }
         }
       }
@@ -2864,6 +3638,12 @@
             "state": "translated",
             "value": "Vrati zvuk · Option-klik za solo"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミュート解除 · 単独再生は option キーを押しながらクリック"
+          }
         }
       }
     },
@@ -2885,6 +3665,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otkvači"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピンをはずす"
           }
         }
       }
@@ -2908,6 +3694,12 @@
             "state": "translated",
             "value": "Dostupno ažuriranje…"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートが利用可能です…"
+          }
         }
       }
     },
@@ -2929,6 +3721,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ažuriranja"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデート"
           }
         }
       }
@@ -2952,6 +3750,12 @@
             "state": "translated",
             "value": "Glasnoća"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量"
+          }
         }
       }
     },
@@ -2973,6 +3777,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tipke glasnoće"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量キー"
           }
         }
       }
@@ -2996,6 +3806,12 @@
             "state": "translated",
             "value": "Tipke glasnoće mijenjaju"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量キーが変更する対象"
+          }
         }
       }
     },
@@ -3017,6 +3833,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Čeka se macOS"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS を待機中"
           }
         }
       }
@@ -3040,6 +3862,12 @@
             "state": "translated",
             "value": "Čeka se dozvola za slušanje drugih aplikacija. Ako macOS pita, kliknite Dozvoli."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "他のアプリからの音声を再生する許可を待っています。macOS が要求したら \"許可する\" をクリックしてください。"
+          }
         }
       }
     },
@@ -3061,6 +3889,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dobro došli u Smorzu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza へようこそ"
           }
         }
       }
@@ -3084,6 +3918,12 @@
             "state": "translated",
             "value": "Sve je spremno"
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて準備ができました"
+          }
         }
       }
     },
@@ -3105,6 +3945,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "vlastiti uređaj"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ご自分のデバイス"
           }
         }
       }

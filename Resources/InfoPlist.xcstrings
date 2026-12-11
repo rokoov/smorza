@@ -26,6 +26,12 @@
             "state": "translated",
             "value": "Smorza propušta zvuk svake aplikacije kroz sebe kako bi joj mogla mijenjati glasnoću. Ništa se ne snima ni ne sprema."
           }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza は各アプリの音を自身を通じて再生することでそのアプリの音量を調整します。録音や保存は一切行いません。"
+          }
         }
       }
     },
@@ -53,6 +59,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Smorza nikad ne sluša vaš mikrofon. macOS može pitati kad je mikrofon vaših slušalica dio izlaznog uređaja."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza はユーザーのマイク音声を一切受信しません。ヘッドセットのマイクが出力デバイスに含まれている場合、macOS が確認メッセージを表示することがあります。"
           }
         }
       }

@@ -14,6 +14,9 @@ final class MixerPanelController: NSObject, NSWindowDelegate {
     private let panel: PanelWindow
     private let host: PanelHostingView
     private var clickMonitor: Any?
+    /// The tallest the panel may be on the screen it opened on: down to just above the Dock or the
+    /// screen's bottom edge. Taller content scrolls inside it.
+    private var heightLimit = CGFloat.greatestFiniteMagnitude
     /// Told when the panel opens, before it shows, and after it closes.
     var onVisibilityChange: ((Bool) -> Void)?
 
@@ -100,7 +103,7 @@ final class MixerPanelController: NSObject, NSWindowDelegate {
     /// Under the icon on the screen the pointer is on, or at the top right of that screen when the
     /// icon is elsewhere or its menu bar is hidden, as over a full-screen app.
     private func position() {
-        let size = host.fittingSize
+        var size = host.fittingSize
         let iconWindow = statusItem.button?.window
         let pointer = NSEvent.mouseLocation
         guard
@@ -117,20 +120,26 @@ final class MixerPanelController: NSObject, NSWindowDelegate {
             left = iconFrame.midX - size.width / 2
         }
         left = min(max(left, visible.minX + Self.margin), visible.maxX - size.width - Self.margin)
+        heightLimit = top - visible.minY - Self.margin
+        size.height = min(size.height, heightLimit)
         panel.setFrame(NSRect(x: left, y: top - size.height, width: size.width, height: size.height), display: true)
     }
 
-    /// Rows come and go while the panel is open; it grows or shrinks downwards from the menu bar.
+    /// Rows come and go while the panel is open; it grows or shrinks downwards from the menu bar, up
+    /// to the height of the screen.
     private func fitToContent() {
         DispatchQueue.main.async { [weak self] in
             guard let self, isShown else { return }
-            let size = host.fittingSize
+            var size = host.fittingSize
+            size.height = min(size.height, heightLimit)
             let frame = panel.frame
             guard size != frame.size else { return }
             panel.setFrame(
                 NSRect(x: frame.minX, y: frame.maxY - size.height, width: size.width, height: size.height),
                 display: true
             )
+            // The shadow takes its shape from the window's rounded corners, which just moved.
+            panel.invalidateShadow()
         }
     }
 
@@ -140,24 +149,50 @@ final class MixerPanelController: NSObject, NSWindowDelegate {
             let glass = NSGlassEffectView()
             glass.cornerRadius = cornerRadius
             glass.contentView = content
-            return glass
+            // The glass also draws faintly into the square corners outside its radius, and the window
+            // shadow, which follows what the window draws, came out square with a dark outline at
+            // each corner (#29). A clip with the glass's own shape leaves those corners empty; the
+            // glass rounds its corners with circular arcs, a layer's default corner curve.
+            let clip = NSView()
+            clip.wantsLayer = true
+            clip.layer?.cornerRadius = cornerRadius
+            clip.layer?.masksToBounds = true
+            fill(clip, with: glass)
+            return clip
         }
         let material = NSVisualEffectView()
         material.material = .popover
         material.blendingMode = .behindWindow
         material.state = .active
-        material.wantsLayer = true
-        material.layer?.cornerRadius = cornerRadius
-        material.layer?.masksToBounds = true
-        content.translatesAutoresizingMaskIntoConstraints = false
-        material.addSubview(content)
-        NSLayoutConstraint.activate([
-            content.leadingAnchor.constraint(equalTo: material.leadingAnchor),
-            content.trailingAnchor.constraint(equalTo: material.trailingAnchor),
-            content.topAnchor.constraint(equalTo: material.topAnchor),
-            content.bottomAnchor.constraint(equalTo: material.bottomAnchor),
-        ])
+        // A layer corner radius does not clip what a behind-window material blurs, so the square
+        // corners showed through over light windows (#29). A mask image clips the blur itself.
+        material.maskImage = roundedMask(radius: cornerRadius)
+        fill(material, with: content)
         return material
+    }
+
+    private static func fill(_ container: NSView, with view: NSView) {
+        view.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            view.topAnchor.constraint(equalTo: container.topAnchor),
+            view.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+        ])
+    }
+
+    /// A rounded rectangle that stretches to any size and keeps its corners.
+    private static func roundedMask(radius: CGFloat) -> NSImage {
+        let side = radius * 2 + 1
+        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
+            NSColor.black.setFill()
+            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+            return true
+        }
+        image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
+        image.resizingMode = .stretch
+        return image
     }
 }
 
