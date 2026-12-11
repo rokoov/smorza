@@ -7,6 +7,20 @@
     <language>en</language>
     <!-- scripts/appcast.sh adds each release below this line, newest first -->
     <item>
+      <title>Version 0.4.1</title>
+      <pubDate>Fri, 11 Dec 2026 18:58:06 +0000</pubDate>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>0.4.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.4</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/rokoov/smorza/releases/tag/v0.4.1</sparkle:fullReleaseNotesLink>
+      <description sparkle:descriptionFormat="plain-text"><![CDATA[Smorza 0.4.1
+
+- Japanese, translated by Shigeto (@9demaio1964)
+- The panel's corners are cleanly rounded on macOS 15 and macOS 26
+- The panel scrolls when you have many audio devices, instead of running off the screen]]></description>
+      <enclosure url="https://github.com/rokoov/smorza/releases/download/v0.4.1/Smorza-0.4.1.zip" type="application/octet-stream" sparkle:edSignature="fxpUgL1s3Ngd8rBHUsCfZk+wM66DCjDa2ktlOS/W+wT66kjGHQqmw9V8SRL6Lk8Y/sc+69acpRRzGFeAN0LaCA==" length="2693111" />
+    </item>
+    <item>
       <title>Version 0.4.0</title>
       <pubDate>Sat, 21 Nov 2026 20:03:51 +0000</pubDate>
       <sparkle:version>5</sparkle:version>
