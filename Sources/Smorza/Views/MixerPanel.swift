@@ -14,6 +14,9 @@ struct MixerPanel: View {
     @State private var scrollMonitor = RowScrollMonitor()
     @AppStorage(PanelPreferences.tintsSlidersKey) private var tintsSliders = false
     @AppStorage(PanelPreferences.showsAlertsKey) private var showsAlerts = true
+    /// Heights of the lists and of the room they have, which tell whether they scroll.
+    @State private var listsHeight: CGFloat = 0
+    @State private var visibleListsHeight: CGFloat = 0
     /// Stand for the output device's row and the alerts row among the app rows' keys.
     private static let outputRowID = "output-device"
     private static let alertsRowID = "alerts"
@@ -30,6 +33,33 @@ struct MixerPanel: View {
             }
             .padding(PanelMetrics.padding)
             Divider()
+            // Sized to its content, which the panel follows; only on a screen too short for it does
+            // the panel stop growing and the lists scroll between the fixed header and footer.
+            ScrollView(.vertical) {
+                lists
+                    .onGeometryChange(for: CGFloat.self, of: \.size.height) { listsHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { visibleListsHeight = $0 }
+            .mask { if isScrollable { fadedEdges } else { Color.black } }
+            Divider()
+            footer
+        }
+        .frame(width: PanelMetrics.width)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: model.entries.map(\.id))
+        .onChange(of: model.isPanelVisible, initial: true) { _, isVisible in
+            if isVisible {
+                scrollMonitor.start(scroll)
+            } else {
+                scrollMonitor.stop()
+                hoveredRow = nil
+            }
+        }
+    }
+
+    /// The apps, the notices about them and the output devices: everything that grows with the Mac.
+    private var lists: some View {
+        VStack(alignment: .leading, spacing: 0) {
             if model.captureState == .blocked || (model.captureState == .checking && model.wasCaptureBlocked) {
                 CaptureNotice(isRetrying: model.captureState == .checking, onRetry: model.retryCaptureCheck)
             }
@@ -67,19 +97,12 @@ struct MixerPanel: View {
                     onCancel: { isSavingProfile = false }
                 )
             }
-            Divider()
-            footer
         }
-        .frame(width: PanelMetrics.width)
-        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: model.entries.map(\.id))
-        .onChange(of: model.isPanelVisible, initial: true) { _, isVisible in
-            if isVisible {
-                scrollMonitor.start(scroll)
-            } else {
-                scrollMonitor.stop()
-                hoveredRow = nil
-            }
-        }
+    }
+
+    /// The lists are taller than the room the screen leaves them.
+    private var isScrollable: Bool {
+        listsHeight > visibleListsHeight + 1
     }
 
     @ViewBuilder
@@ -94,14 +117,8 @@ struct MixerPanel: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 28)
-        } else if model.entries.count <= PanelMetrics.visibleRows {
-            rows
         } else {
-            ScrollView {
-                rows
-            }
-            .frame(height: CGFloat(PanelMetrics.visibleRows) * (PanelMetrics.rowHeight + PanelMetrics.rowSpacing))
-            .mask(fadedEdges)
+            rows
         }
     }
 
@@ -137,13 +154,12 @@ struct MixerPanel: View {
         }
     }
 
-    /// Scrolling over a row changes its volume. In a list long enough to scroll, scrolling up and
-    /// down moves the list, and sideways scrolling still changes the volume.
+    /// Scrolling over a row changes its volume. While the lists scroll, scrolling up and down over
+    /// them moves the lists, and sideways scrolling still changes the volume.
     private func scroll(_ event: NSEvent) -> Bool {
         guard let row = hoveredRow else { return false }
         let isVertical = abs(event.scrollingDeltaY) >= abs(event.scrollingDeltaX)
-        if isVertical, row != Self.outputRowID, row != Self.alertsRowID, model.entries.count > PanelMetrics.visibleRows
-        {
+        if isVertical, row != Self.outputRowID, row != Self.alertsRowID, isScrollable {
             return false
         }
         // Momentum after the fingers lift would keep turning it.
