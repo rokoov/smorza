@@ -14,6 +14,9 @@ final class MixerPanelController: NSObject, NSWindowDelegate {
     private let panel: PanelWindow
     private let host: PanelHostingView
     private var clickMonitor: Any?
+    /// The tallest the panel may be on the screen it opened on: down to just above the Dock or the
+    /// screen's bottom edge. Taller content scrolls inside it.
+    private var heightLimit = CGFloat.greatestFiniteMagnitude
     /// Told when the panel opens, before it shows, and after it closes.
     var onVisibilityChange: ((Bool) -> Void)?
 
@@ -100,7 +103,7 @@ final class MixerPanelController: NSObject, NSWindowDelegate {
     /// Under the icon on the screen the pointer is on, or at the top right of that screen when the
     /// icon is elsewhere or its menu bar is hidden, as over a full-screen app.
     private func position() {
-        let size = host.fittingSize
+        var size = host.fittingSize
         let iconWindow = statusItem.button?.window
         let pointer = NSEvent.mouseLocation
         guard
@@ -117,14 +120,18 @@ final class MixerPanelController: NSObject, NSWindowDelegate {
             left = iconFrame.midX - size.width / 2
         }
         left = min(max(left, visible.minX + Self.margin), visible.maxX - size.width - Self.margin)
+        heightLimit = top - visible.minY - Self.margin
+        size.height = min(size.height, heightLimit)
         panel.setFrame(NSRect(x: left, y: top - size.height, width: size.width, height: size.height), display: true)
     }
 
-    /// Rows come and go while the panel is open; it grows or shrinks downwards from the menu bar.
+    /// Rows come and go while the panel is open; it grows or shrinks downwards from the menu bar, up
+    /// to the height of the screen.
     private func fitToContent() {
         DispatchQueue.main.async { [weak self] in
             guard let self, isShown else { return }
-            let size = host.fittingSize
+            var size = host.fittingSize
+            size.height = min(size.height, heightLimit)
             let frame = panel.frame
             guard size != frame.size else { return }
             panel.setFrame(
