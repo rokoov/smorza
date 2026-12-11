@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.1 (2026-12-11)
+
+New:
+
+- Japanese, translated by Shigeto (@9demaio1964).
+
+Fixed:
+
+- The panel's corners are cleanly rounded on macOS 15 and macOS 26, with no square edges or outline (#29).
+- The panel scrolls when you have many audio devices, instead of running off the screen. Apps and devices share
+  one scroll area between the fixed rows on top and the bar below, and every app shows while there is room.
+
 ## 0.4.0 (2026-11-21)
 
 New:
