@@ -42,7 +42,7 @@ process taps that macOS 14.4 and later provide. Smorza was called Volume Mixer u
 - Settings, behind the gear in the panel: open at login, shortcuts, the volume keys, the output order, ignored
   apps, sliders in each app's colour, the output volume in the menu bar, updates
 - Liquid Glass on macOS 26 and later
-- In English, German, French and Croatian
+- In English, German, French, Croatian and Japanese (thanks to Shigeto)
 - Universal app for Apple silicon and Intel Macs
 
 <picture>
@@ -154,7 +154,7 @@ disappears, helpers show under their own names.
 | `Sources/Smorza/Welcome` | The welcome window and its steps |
 | `Sources/Smorza/Intents` | The Shortcuts actions |
 | `Sources/Smorza/App` | Entry point, menu bar icon and panel, shortcuts, links, login item, updates, logging |
-| `Resources/*.xcstrings` | Every string and its German, French and Croatian translation |
+| `Resources/*.xcstrings` | Every string and its German, French, Croatian and Japanese translation |
 | `Checks/MixerCoreChecks` | Checks for `MixerCore`, run by `scripts/check.sh` |
 
 ## Performance
