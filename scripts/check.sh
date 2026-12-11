@@ -45,7 +45,7 @@ fi
 # Every string in every language, and the compiled files in the app.
 if xcrun --find xcstringstool >/dev/null 2>&1; then
     python3 -I scripts/check-translations.py Resources/*.xcstrings
-    for language in en de fr hr; do
+    for language in en de fr hr ja; do
         [[ -d "build/Smorza.app/Contents/Resources/$language.lproj" ]] || { echo "$language.lproj is missing"; exit 1; }
     done
     [[ -f build/Smorza.app/Contents/Resources/de.lproj/Localizable.strings ]] || { echo "No German strings"; exit 1; }
