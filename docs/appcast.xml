@@ -7,6 +7,29 @@
     <language>en</language>
     <!-- scripts/appcast.sh adds each release below this line, newest first -->
     <item>
+      <title>Version 0.5.0</title>
+      <pubDate>Sat, 12 Dec 2026 20:26:49 +0000</pubDate>
+      <sparkle:version>7</sparkle:version>
+      <sparkle:shortVersionString>0.5.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.4</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/rokoov/smorza/releases/tag/v0.5.0</sparkle:fullReleaseNotesLink>
+      <description sparkle:descriptionFormat="plain-text"><![CDATA[Smorza 0.5.0
+
+Smorza Pro is here: an optional one-time unlock for $3.99, with a free 3-day trial.
+
+- Smorza Ring: hold Control-Option-Space and flick to mute an app, change its output or switch a profile
+- An equalizer for each app, with presets and your own
+- Boost quiet apps up to 200%, with a limiter so nothing clips
+- Auto-ducking: other apps turn down while you're on a call
+- Profiles that switch on when a device connects or an app opens
+- Night mode, several outputs at once, balance and mono
+
+Start the trial in Settings › Smorza Pro. No account, no card.
+
+The mixer stays free and works as before.]]></description>
+      <enclosure url="https://github.com/rokoov/smorza/releases/download/v0.5.0/Smorza-0.5.0.zip" type="application/octet-stream" sparkle:edSignature="VxqxvGvloVgyJqD14NXmVpW+rg0rXkyzlvOPx6N7uOyTL2Gyo4HKclCXmRE/9DS/hIxs5hoiMCHg46bBPri1Cw==" length="4087707" />
+    </item>
+    <item>
       <title>Version 0.4.1</title>
       <pubDate>Fri, 11 Dec 2026 18:58:06 +0000</pubDate>
       <sparkle:version>6</sparkle:version>
