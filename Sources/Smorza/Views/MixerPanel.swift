@@ -93,8 +93,10 @@ struct MixerPanel: View {
             if model.isProfilesEnabled, isSavingProfile {
                 Divider()
                 ProfileEditor(
-                    onSave: { name, mutesOtherApps in
-                        model.saveProfile(named: name, mutesOtherApps: mutesOtherApps)
+                    profiles: model.profiles,
+                    triggers: model.profileTriggerChoices,
+                    onSave: { name, mutesOtherApps, trigger in
+                        model.saveProfile(named: name, mutesOtherApps: mutesOtherApps, trigger: trigger)
                         isSavingProfile = false
                     },
                     onCancel: { isSavingProfile = false }

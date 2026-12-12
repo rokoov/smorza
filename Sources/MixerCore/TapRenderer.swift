@@ -33,12 +33,21 @@ public final class TapRenderer {
     private let processor: (any AudioProcessor)?
     /// The processor's copy of the tap, allocated only when there is a processor.
     private let scratch: UnsafeMutablePointer<Float>?
+    /// With several output devices: the device each output buffer belongs to, for the first `groupedStreams`
+    /// buffers, and each device's channel count, refreshed every cycle. Nil with one device.
+    private let streamDevice: UnsafeMutablePointer<Int>?
+    private let groupedStreams: Int
+    private let deviceChannels: UnsafeMutablePointer<Int>?
+    private let deviceCount: Int
 
+    /// `outputStreamsPerDevice` counts the output buffers each device brings, in order, when the route plays on
+    /// several devices: each gets the left and right channels on its own first two. Empty for one device.
     public init(
         tapBufferIndex: Int,
         gain: Float,
         sampleRate: Double = 48_000,
-        processor: (any AudioProcessor)? = nil
+        processor: (any AudioProcessor)? = nil,
+        outputStreamsPerDevice: [Int] = []
     ) {
         self.tapBufferIndex = tapBufferIndex
         targetGain = .allocate(capacity: 1)
@@ -55,12 +64,37 @@ public final class TapRenderer {
         } else {
             scratch = nil
         }
+        let devices = outputStreamsPerDevice.filter { $0 > 0 }
+        if devices.count > 1 {
+            let streams = devices.reduce(0, +)
+            let streamDevice = UnsafeMutablePointer<Int>.allocate(capacity: streams)
+            var stream = 0
+            for (device, count) in devices.enumerated() {
+                for _ in 0..<count {
+                    streamDevice[stream] = device
+                    stream += 1
+                }
+            }
+            self.streamDevice = streamDevice
+            groupedStreams = streams
+            let deviceChannels = UnsafeMutablePointer<Int>.allocate(capacity: devices.count)
+            deviceChannels.initialize(repeating: 0, count: devices.count)
+            self.deviceChannels = deviceChannels
+            deviceCount = devices.count
+        } else {
+            streamDevice = nil
+            groupedStreams = 0
+            deviceChannels = nil
+            deviceCount = 0
+        }
     }
 
     deinit {
         targetGain.deallocate()
         peakLevel.deallocate()
         scratch?.deallocate()
+        streamDevice?.deallocate()
+        deviceChannels?.deallocate()
     }
 
     public var gain: Float {
@@ -98,9 +132,15 @@ public final class TapRenderer {
 
         var totalChannels = 0
         var frames = 0
-        for buffer in outputs {
+        if let deviceChannels {
+            deviceChannels.update(repeating: 0, count: deviceCount)
+        }
+        for (index, buffer) in outputs.enumerated() {
             let channels = Int(buffer.mNumberChannels)
             totalChannels += channels
+            if let streamDevice, let deviceChannels, index < groupedStreams {
+                deviceChannels[streamDevice[index]] += channels
+            }
             if channels > 0 {
                 frames = max(frames, Self.frameCount(of: buffer))
             }
@@ -168,16 +208,24 @@ public final class TapRenderer {
             left *= reduction
             right *= reduction
 
+            // Channels count from each device's first; with one device, from the first buffer's.
             var firstChannel = 0
-            for buffer in outputs {
+            var device = -1
+            var channelsOfDevice = totalChannels
+            for (index, buffer) in outputs.enumerated() {
                 let channels = Int(buffer.mNumberChannels)
+                if let streamDevice, let deviceChannels, index < groupedStreams, streamDevice[index] != device {
+                    device = streamDevice[index]
+                    channelsOfDevice = deviceChannels[device]
+                    firstChannel = 0
+                }
                 defer { firstChannel += channels }
                 guard channels > 0, let data = buffer.mData, frame < Self.frameCount(of: buffer) else { continue }
                 let destination = data.assumingMemoryBound(to: Float.self)
                 for channel in 0..<channels {
                     destination[frame * channels + channel] = Self.sample(
                         forChannel: firstChannel + channel,
-                        of: totalChannels,
+                        of: channelsOfDevice,
                         left: left,
                         right: right
                     )

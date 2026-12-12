@@ -11,6 +11,8 @@ public struct HostApp: Identifiable {
     public let isMuted: Bool
     public let isPlaying: Bool
     public let isRunning: Bool
+    /// The device the user picked for the app, by UID, or nil while it follows the system output.
+    public let outputDeviceUID: String?
 
     public init(
         id: String,
@@ -19,7 +21,8 @@ public struct HostApp: Identifiable {
         volume: Double,
         isMuted: Bool,
         isPlaying: Bool,
-        isRunning: Bool
+        isRunning: Bool,
+        outputDeviceUID: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -28,5 +31,6 @@ public struct HostApp: Identifiable {
         self.isMuted = isMuted
         self.isPlaying = isPlaying
         self.isRunning = isRunning
+        self.outputDeviceUID = outputDeviceUID
     }
 }

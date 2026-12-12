@@ -59,7 +59,7 @@ struct AppRow: View {
                 }
                 .help(activity)
         }
-        .tint(tint)
+        .tint(entry.isBoosted && !entry.isMuted ? Self.boosted(tint) : tint)
         .onHover { isInside in
             isHovered = isInside
             onHover(isInside)
@@ -80,11 +80,15 @@ struct AppRow: View {
             if !extraMenuItems.isEmpty {
                 Divider()
                 ForEach(extraMenuItems) { item in
-                    Button(action: item.action) {
-                        if let symbol = item.systemImage {
-                            Label(item.title, systemImage: symbol)
-                        } else {
-                            Text(item.title)
+                    if item.children.isEmpty {
+                        ExtensionMenuButton(item: item)
+                    } else {
+                        Menu {
+                            ForEach(item.children) { child in
+                                ExtensionMenuButton(item: child)
+                            }
+                        } label: {
+                            ExtensionMenuLabel(item: item)
                         }
                     }
                 }
@@ -106,6 +110,17 @@ struct AppRow: View {
         return entry.isSolo ? String(localized: "Solo · \(percent)%") : "\(percent)%"
     }
 
+    /// The slider's colour past 100%: the app's, or the accent, brighter.
+    private static func boosted(_ tint: Color?) -> Color {
+        let base = NSColor(tint ?? .accentColor).usingColorSpace(.sRGB) ?? .controlAccentColor
+        let color = IconTint.Color(
+            red: Double(base.redComponent),
+            green: Double(base.greenComponent),
+            blue: Double(base.blueComponent)
+        ).boosted
+        return Color(.sRGB, red: color.red, green: color.green, blue: color.blue)
+    }
+
     private var levelStyle: AnyShapeStyle {
         if entry.isSolo, !entry.isMuted { return AnyShapeStyle(.tint) }
         if entry.isBoosted, !entry.isMuted { return AnyShapeStyle(.orange) }
@@ -114,5 +129,34 @@ struct AppRow: View {
 
     private func setPosition(_ position: Double) {
         onVolume(scale.volume(atPosition: position))
+    }
+}
+
+/// One of the extension's context menu items: a command, or a setting with a checkmark while it is on.
+private struct ExtensionMenuButton: View {
+    let item: AppMenuItem
+
+    var body: some View {
+        if item.isChecked {
+            Toggle(isOn: Binding(get: { true }, set: { _ in item.action() })) {
+                ExtensionMenuLabel(item: item)
+            }
+        } else {
+            Button(action: item.action) {
+                ExtensionMenuLabel(item: item)
+            }
+        }
+    }
+}
+
+private struct ExtensionMenuLabel: View {
+    let item: AppMenuItem
+
+    var body: some View {
+        if let symbol = item.systemImage {
+            Label(item.title, systemImage: symbol)
+        } else {
+            Text(item.title)
+        }
     }
 }

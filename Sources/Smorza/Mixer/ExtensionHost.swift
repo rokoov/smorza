@@ -24,12 +24,15 @@ final class ExtensionHost: SmorzaHost {
                 volume: entry.volume,
                 isMuted: entry.isMuted,
                 isPlaying: entry.isPlaying,
-                isRunning: entry.isRunning
+                isRunning: entry.isRunning,
+                outputDeviceUID: entry.outputDeviceUID
             )
         }
     }
 
     var targetApp: String? { model.targetApp() }
+
+    var appsUsingMicrophone: Set<String> { model.appsUsingMicrophone }
 
     func setVolume(_ volume: Double, ofApp key: String) {
         model.setVolume(volume, for: key)
@@ -63,6 +66,10 @@ final class ExtensionHost: SmorzaHost {
     func applyProfile(id: UUID) {
         guard let profile = model.profiles.first(where: { $0.id == id }) else { return }
         model.applyProfile(profile)
+    }
+
+    func saveProfile(named name: String) -> UUID? {
+        model.saveProfile(named: name, mutesOtherApps: false)
     }
 
     func tint(ofApp key: String) -> NSColor? {

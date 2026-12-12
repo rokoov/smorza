@@ -12,7 +12,22 @@ public enum IconTint {
             self.green = green
             self.blue = blue
         }
+
+        /// The same hue, brighter and more vivid, for a slider past 100%.
+        public var boosted: Color {
+            let (hue, saturation, brightness) = IconTint.hsb(red, green, blue)
+            return IconTint.color(
+                hue: hue,
+                saturation: min(1, saturation + IconTint.boostSaturationLift),
+                brightness: min(1, brightness + IconTint.boostBrightnessLift)
+            )
+        }
     }
+
+    /// How much brighter (0...1 of full brightness) a boosted slider is than the app's colour.
+    static let boostBrightnessLift = 0.2
+    /// How much more saturated a boosted slider is, so a colour already at full brightness still changes.
+    static let boostSaturationLift = 0.15
 
     private static let hueBuckets = 24
     /// Pixels greyer than this say nothing about the colour.

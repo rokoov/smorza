@@ -14,6 +14,8 @@ final class RouteManager {
         let label: String
         let processObjectIDs: [AudioObjectID]
         let outputDevice: AudioObjectID
+        /// Devices that play the app as well, `outputDevice` being the route's clock.
+        let extraOutputDevices: [AudioObjectID]
         let gain: Float
         let isPlaying: Bool
         let isWanted: Bool
@@ -151,7 +153,7 @@ final class RouteManager {
 
     private func route(for request: Request, retiring retired: inout [ProcessTap]) -> ProcessTap? {
         guard let existing = routes[request.key] else { return makeRoute(for: request) }
-        if existing.outputDevice != request.outputDevice {
+        if existing.outputDevice != request.outputDevice || existing.extraOutputDevices != request.extraOutputDevices {
             routes[request.key] = nil
             receivingAudio.remove(request.key)
             retired.append(existing)
@@ -178,13 +180,15 @@ final class RouteManager {
                 label: request.label,
                 processObjectIDs: request.processObjectIDs,
                 outputDevice: request.outputDevice,
+                extraOutputDevices: request.extraOutputDevices,
                 gain: request.gain,
                 processor: makeProcessor?(request.key, ProcessTap.sampleRate(of: request.outputDevice))
             )
             routes[request.key] = route
             let processCount = request.processObjectIDs.count
+            let devices = ([route.deviceUID] + route.extraDeviceUIDs).joined(separator: " and ")
             log.notice(
-                "Routing \(request.label, privacy: .public) (\(processCount) processes) to \(route.deviceUID, privacy: .public)"
+                "Routing \(request.label, privacy: .public) (\(processCount) processes) to \(devices, privacy: .public)"
             )
             return route
         } catch {

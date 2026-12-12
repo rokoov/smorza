@@ -8,6 +8,9 @@ public protocol SmorzaHost: AnyObject {
     var apps: [HostApp] { get }
     /// The app the playing-app shortcuts change now, if any.
     var targetApp: String? { get }
+    /// Apps recording from a microphone now, by key, whether or not the mixer lists them: helpers count for their
+    /// app, so a call in a browser tab names the browser.
+    var appsUsingMicrophone: Set<String> { get }
     func setVolume(_ volume: Double, ofApp key: String)
     func setMuted(_ isMuted: Bool, ofApp key: String)
     var isMuteAllOn: Bool { get }
@@ -18,6 +21,9 @@ public protocol SmorzaHost: AnyObject {
     func setSystemOutput(uid: String)
     var profiles: [HostProfile] { get }
     func applyProfile(id: UUID)
+    /// Saves the mix as it is now as a profile, as the Profiles menu does, and returns its id. A profile with the same
+    /// name is replaced; a name with nothing in it saves nothing.
+    func saveProfile(named name: String) -> UUID?
     /// The app's own colour, the one tinted sliders use.
     func tint(ofApp key: String) -> NSColor?
     /// The extension's features or their access changed: Smorza asks again and builds every route anew.
