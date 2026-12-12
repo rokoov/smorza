@@ -519,12 +519,13 @@ final class MixerModel {
     private func apply(_ setting: AppVolume, to key: String) {
         guard !isIgnored(key) else { return }
         store.setVolume(setting, for: key, on: outputDeviceUID(for: key))
-        if setting.isBoosted {
-            builtInExtension?.hostDidUse(.boost)
-        }
         if let index = entries.firstIndex(where: { $0.id == key }) {
             entries[index].volume = setting.volume
             entries[index].isMuted = setting.isMuted
+        }
+        // After the row has the new volume, which the extension may read.
+        if setting.isBoosted {
+            builtInExtension?.hostDidUse(.boost)
         }
         // Touching a slider gives a failed route, or a failed capture check, another chance.
         routes.clearFailures(for: key)
