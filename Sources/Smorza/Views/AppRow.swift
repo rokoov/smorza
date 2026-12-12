@@ -59,7 +59,7 @@ struct AppRow: View {
                 }
                 .help(activity)
         }
-        .tint(tint)
+        .tint(entry.isBoosted && !entry.isMuted ? Self.boosted(tint) : tint)
         .onHover { isInside in
             isHovered = isInside
             onHover(isInside)
@@ -108,6 +108,17 @@ struct AppRow: View {
         if entry.isMuted { return String(localized: "Muted") }
         let percent = VolumeCurve.percent(entry.volume)
         return entry.isSolo ? String(localized: "Solo · \(percent)%") : "\(percent)%"
+    }
+
+    /// The slider's colour past 100%: the app's, or the accent, brighter.
+    private static func boosted(_ tint: Color?) -> Color {
+        let base = NSColor(tint ?? .accentColor).usingColorSpace(.sRGB) ?? .controlAccentColor
+        let color = IconTint.Color(
+            red: Double(base.redComponent),
+            green: Double(base.greenComponent),
+            blue: Double(base.blueComponent)
+        ).boosted
+        return Color(.sRGB, red: color.red, green: color.green, blue: color.blue)
     }
 
     private var levelStyle: AnyShapeStyle {

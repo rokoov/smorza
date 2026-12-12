@@ -345,6 +345,18 @@ do {
     }
 }
 
+// A boosted slider keeps the app's hue, brighter or more vivid, inside the colour range.
+do {
+    let blue = IconTint.Color(red: 0.1, green: 0.3, blue: 0.7)
+    let boostedBlue = blue.boosted
+    expect(boostedBlue.blue > blue.blue, "a boosted colour is brighter: \(boostedBlue)")
+    expect(boostedBlue.blue >= boostedBlue.green && boostedBlue.green >= boostedBlue.red, "and keeps its hue")
+    let white = IconTint.Color(red: 1, green: 1, blue: 1).boosted
+    expect(white.red <= 1 && white.green <= 1 && white.blue <= 1, "brightening stops at full: \(white)")
+    let brightRed = IconTint.Color(red: 1, green: 0.4, blue: 0.4)
+    expect(brightRed.boosted != brightRed, "a colour at full brightness still changes when boosted")
+}
+
 // Volume curve.
 expect(VolumeCurve.gain(volume: 1, isMuted: false) == 1, "100% is unity gain")
 expect(VolumeCurve.gain(volume: 0.999, isMuted: false) == 1, "a hair under 100% is still unity gain")
