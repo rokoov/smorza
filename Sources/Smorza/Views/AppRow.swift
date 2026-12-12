@@ -1,4 +1,5 @@
 import MixerCore
+import SmorzaKit
 import SwiftUI
 
 /// An app's row. A dimmed, grey icon means the app is quiet right now; an orange level means boost.
@@ -18,6 +19,8 @@ struct AppRow: View {
     let onHover: (Bool) -> Void
     /// The app's own colour for its slider, level and output icon, or nil for the system accent.
     var tint: Color?
+    /// Context menu items the built-in extension adds.
+    var extraMenuItems: [AppMenuItem] = []
     @State private var isHovered = false
 
     var body: some View {
@@ -73,6 +76,18 @@ struct AppRow: View {
                     systemOutputName: systemOutputName,
                     onChoose: onChooseOutput
                 )
+            }
+            if !extraMenuItems.isEmpty {
+                Divider()
+                ForEach(extraMenuItems) { item in
+                    Button(action: item.action) {
+                        if let symbol = item.systemImage {
+                            Label(item.title, systemImage: symbol)
+                        } else {
+                            Text(item.title)
+                        }
+                    }
+                }
             }
             Divider()
             Button("Ignore \(entry.name)", action: onIgnore)

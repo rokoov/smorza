@@ -11,13 +11,38 @@
 #
 # Command Line Tools cannot build several architectures in one go, so each is built on its own
 # and the two binaries are joined with lipo.
+#
+# A release always has Smorza Pro built in, from a clean checkout at ../smorza-pro or SMORZA_PRO_PATH, and never
+# a test build of it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source scripts/bundle.sh
 
 if [[ -n "${NOTARY_PROFILE:-}" && -z "${SIGN_IDENTITY:-}" ]]; then
     echo "NOTARY_PROFILE needs SIGN_IDENTITY: Apple notarizes only apps signed with a Developer ID" >&2
     exit 1
 fi
+
+if [[ "${SMORZA_PRO:-}" == 0 ]]; then
+    echo "A release always has Smorza Pro built in: unset SMORZA_PRO" >&2
+    exit 1
+fi
+if [[ -n "${TRIAL_TEST:-}" ]]; then
+    echo "TRIAL_TEST makes a test build: unset it for a release" >&2
+    exit 1
+fi
+pro=$(smorza_pro_checkout)
+if [[ -z "$pro" ]]; then
+    echo "A release needs the Smorza Pro checkout: put it at ../smorza-pro or set SMORZA_PRO_PATH" >&2
+    exit 1
+fi
+if [[ -n "$(git -C "$pro" status --porcelain)" ]]; then
+    git -C "$pro" status --short >&2
+    echo "The Smorza Pro checkout has changes that are not committed" >&2
+    exit 1
+fi
+echo "Smorza Pro $(git -C "$pro" rev-parse --abbrev-ref HEAD) at $(git -C "$pro" rev-parse --short HEAD)"
+use_variant "$pro"
 
 # notarize <zip or dmg>: uploads it to Apple's notary service and waits for the verdict. Anything
 # but Accepted prints Apple's log, which names each file that failed and why.
@@ -50,13 +75,12 @@ plist=Resources/Info.plist
 version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$plist")
 minimum=$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$plist")
 
-source scripts/bundle.sh
 work=$(mktemp -d "${TMPDIR:-/tmp}/smorza-binary.XXXXXX")
 binaries=()
 for arch in arm64 x86_64; do
     triple="$arch-apple-macosx$minimum"
-    swift build -c release --product Smorza --triple "$triple"
-    products=$(swift build -c release --product Smorza --triple "$triple" --show-bin-path)
+    swift build -c release --scratch-path "$SCRATCH" --product Smorza --triple "$triple"
+    products=$(swift build -c release --scratch-path "$SCRATCH" --product Smorza --triple "$triple" --show-bin-path)
     # Copied at once: some SwiftPM versions put both architectures in the same output folder.
     cp -X "$products/Smorza" "$work/Smorza-$arch"
     binaries+=("$work/Smorza-$arch")
@@ -69,6 +93,11 @@ for arch in arm64 x86_64; do
 done
 joined="$work/Smorza"
 lipo -create "${binaries[@]}" -output "$joined"
+# A build SwiftPM kept from before can still hold a test switch, which marks itself with this string.
+if grep -q "SMORZA_TEST_BUILD" "$joined"; then
+    echo "The binary is a test build: delete $SCRATCH and run the release again" >&2
+    exit 1
+fi
 staged=$(make_app "$joined" "$sparkle" ${resources[@]+"${resources[@]}"})
 rm -rf "$work"
 sign_app "$staged"

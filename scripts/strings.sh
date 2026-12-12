@@ -5,6 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/bundle.sh
+# The strings of this repository only: Smorza Pro keeps its own.
+use_variant ""
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/smorza-strings.XXXXXX")
 trap 'rm -rf "$work"' EXIT

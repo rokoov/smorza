@@ -1,6 +1,7 @@
 import CoreAudio
 import Foundation
 import MixerCore
+import SmorzaKit
 
 /// Plays one app's audio at its own volume on one output device.
 ///
@@ -24,7 +25,14 @@ final class ProcessTap {
     private var aggregateID = AudioObjectID.unknown
     private var ioProcID: AudioDeviceIOProcID?
 
-    init(label: String, processObjectIDs: [AudioObjectID], outputDevice: AudioObjectID, gain: Float) throws {
+    /// `processor`, made for this route, changes the app's sound before its gain.
+    init(
+        label: String,
+        processObjectIDs: [AudioObjectID],
+        outputDevice: AudioObjectID,
+        gain: Float,
+        processor: (any AudioProcessor)? = nil
+    ) throws {
         self.label = label
         self.processObjectIDs = processObjectIDs
         self.outputDevice = outputDevice
@@ -36,9 +44,12 @@ final class ProcessTap {
         aggregateID = parts.aggregateID
         inputsAheadOfTap = parts.tapStreamIndex
         // The limiter's release is timed in samples at the rate the route will run at.
-        let sampleRate =
-            (try? outputDevice.read(kAudioDevicePropertyNominalSampleRate, initial: Float64(48_000))) ?? 48_000
-        renderer = TapRenderer(tapBufferIndex: parts.tapStreamIndex, gain: gain, sampleRate: sampleRate)
+        renderer = TapRenderer(
+            tapBufferIndex: parts.tapStreamIndex,
+            gain: gain,
+            sampleRate: Self.sampleRate(of: outputDevice),
+            processor: processor
+        )
         do {
             try createIOProc()
         } catch {
@@ -48,6 +59,11 @@ final class ProcessTap {
     }
 
     deinit { invalidate() }
+
+    /// The rate a route to `device` runs at: the output device is the route's clock.
+    static func sampleRate(of device: AudioObjectID) -> Double {
+        (try? device.read(kAudioDevicePropertyNominalSampleRate, initial: Float64(48_000))) ?? 48_000
+    }
 
     var gain: Float {
         get { renderer.gain }

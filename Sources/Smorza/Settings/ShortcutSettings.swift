@@ -1,8 +1,12 @@
 import KeyboardShortcuts
+import SmorzaKit
 import SwiftUI
 
 /// The global shortcuts, each with a recorder to change or clear it.
 struct ShortcutSettings: View {
+    /// Shortcuts of the built-in extension.
+    var extraRows: [SettingsRow] = []
+
     var body: some View {
         Section("Shortcuts") {
             ShortcutRow("Open or close the mixer", name: .togglePanel)
@@ -10,6 +14,9 @@ struct ShortcutSettings: View {
             ShortcutRow("Turn the playing app up", name: .targetVolumeUp)
             ShortcutRow("Turn the playing app down", name: .targetVolumeDown)
             ShortcutRow("Mute the playing app", name: .targetMute)
+            ForEach(extraRows) { row in
+                row.content
+            }
             Text(PlayingAppText.explanation)
                 .font(.caption)
                 .foregroundStyle(.secondary)

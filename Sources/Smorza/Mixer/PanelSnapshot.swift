@@ -39,15 +39,28 @@ enum PanelSnapshot {
             )
             if demo {
                 write(render(DemoContent.hud.padding(margin), appearance: appearance), as: "hud-\(name)", in: directory)
+                let settings = SettingsView(model: model, updater: updater, onShowWelcome: {})
+                // With an extension's tabs the window as it opens, its tab bar on top; without, all of it.
                 write(
                     render(
-                        SettingsView(model: model, updater: updater, onShowWelcome: {})
-                            .fixedSize(horizontal: false, vertical: true),
+                        model.extensionSettingsTabs.isEmpty
+                            ? AnyView(settings.fixedSize(horizontal: false, vertical: true))
+                            : AnyView(settings.frame(height: SettingsWindow.height)),
                         appearance: appearance
                     ),
                     as: "settings-\(name)",
                     in: directory
                 )
+                for tab in model.extensionSettingsTabs {
+                    write(
+                        render(
+                            tab.content.frame(width: SettingsView.width).fixedSize(horizontal: false, vertical: true),
+                            appearance: appearance
+                        ),
+                        as: "settings-\(tab.id)-\(name)",
+                        in: directory
+                    )
+                }
                 for (index, step) in WelcomeStep.allCases.enumerated() {
                     write(
                         render(

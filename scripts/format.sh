@@ -3,4 +3,4 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-swift format format --in-place --parallel --recursive Package.swift Sources Checks scripts
+swift format format --in-place --parallel --recursive Package.swift Sources Checks scripts SmorzaKit

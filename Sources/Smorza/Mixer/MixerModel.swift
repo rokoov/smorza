@@ -4,6 +4,7 @@ import Foundation
 import KeyboardShortcuts
 import MixerCore
 import Observation
+import SmorzaKit
 
 /// The state the panel shows, and the link between the audio clients, the saved settings, the
 /// capture check and the routes.
@@ -35,8 +36,14 @@ final class MixerModel {
     let output = SystemOutput()
     /// The volume of alert and notification sounds.
     let alerts = AlertVolume()
-    /// How far the sliders go: to 100%, or to 200% where boost is on.
-    let volumeScale = ProFeatures.volumeScale
+    /// How far the sliders go: to 100%, or to 200% where the built-in extension unlocks boost.
+    private(set) var volumeScale = VolumeScale.standard
+    /// Saved mixes and their shortcuts, where the built-in extension unlocks them.
+    private(set) var isProfilesEnabled = false
+    /// The settings window's tab, when the built-in extension adds tabs: the window's own settings, or one of the
+    /// extension's by id.
+    var settingsTab = MixerModel.generalSettingsTab
+    static let generalSettingsTab = "general"
     let volumeKeys = VolumeKeys()
     let meters = MeterLevels()
     /// Each app's colour, for sliders tinted with it.
@@ -74,6 +81,14 @@ final class MixerModel {
     @ObservationIgnored private var napBlocker: NSObjectProtocol?
     @ObservationIgnored private var restartListener: PropertyListener?
     @ObservationIgnored private var wakeObserver: NSObjectProtocol?
+    /// The extension built into this copy: Smorza Pro in release builds, none in a build of this repository.
+    @ObservationIgnored private let builtInExtension: (any SmorzaExtension)?
+    @ObservationIgnored private var extensionHost: ExtensionHost?
+
+    init() {
+        builtInExtension = BuiltInExtension.make()
+        applyExtensionAccess()
+    }
 
     var captureState: CaptureCheckController.State { capture.state }
     var wasCaptureBlocked: Bool { capture.wasBlocked }
@@ -89,6 +104,9 @@ final class MixerModel {
         capture.onFinish = { [weak self] in self?.syncRoutes() }
         routes.onRetry = { [weak self] in self?.syncRoutes() }
         routes.onRoutesChanged = { [weak self] in self?.updateBackgroundWork() }
+        routes.makeProcessor = { [weak self] key, sampleRate in
+            self?.builtInExtension?.makeProcessor(forApp: key, sampleRate: sampleRate)
+        }
         output.start()
         hasLoadedOutput = true
         applyOutputPriority()
@@ -124,6 +142,54 @@ final class MixerModel {
             MainActor.assumeIsolated { self?.systemDidWake() }
         }
         log.notice("Started")
+    }
+
+    /// Starts the built-in extension once the mixer runs. `showSettings` opens the settings window.
+    func startExtension(showSettings: @escaping () -> Void) {
+        guard let builtInExtension, extensionHost == nil else { return }
+        let host = ExtensionHost(model: self, showSettings: showSettings)
+        extensionHost = host
+        builtInExtension.start(host: host)
+    }
+
+    func stopExtension() {
+        guard extensionHost != nil else { return }
+        builtInExtension?.stop()
+    }
+
+    var hasBuiltInExtension: Bool { builtInExtension != nil }
+
+    /// How the built-in extension offers one of the features this app implements; hidden without one.
+    func access(to feature: HostFeature) -> FeatureAccess {
+        builtInExtension?.access(to: feature) ?? .hidden
+    }
+
+    /// The user reached for a locked feature.
+    func requestAccess(to feature: HostFeature) {
+        builtInExtension?.requestAccess(to: feature)
+    }
+
+    var extensionPanelRows: [PanelRow] { builtInExtension?.panelRows() ?? [] }
+    var extensionSettingsTabs: [SettingsTab] { builtInExtension?.settingsTabs() ?? [] }
+    var extensionShortcutRows: [SettingsRow] { builtInExtension?.shortcutRows() ?? [] }
+
+    func extensionMenuItems(for key: String) -> [AppMenuItem] {
+        builtInExtension?.appMenuItems(forApp: key) ?? []
+    }
+
+    /// A trial started or ended, or a license came or went: the sliders, profiles and routes follow, and
+    /// every route is built again so it gets or loses its processor.
+    func extensionChanged() {
+        applyExtensionAccess()
+        profilesChanged()
+        syncRoutes()
+        routes.rebuildAll(reason: "the extension changed")
+    }
+
+    /// What the extension does to one app's sound changed, so the app may need a route or no longer.
+    func processingChanged(for key: String) {
+        routes.clearFailures(for: key)
+        syncRoutes()
     }
 
     /// Sample rows for README screenshots. The model is never started, so nothing is routed.
@@ -362,6 +428,7 @@ final class MixerModel {
         )
         store.saveProfile(profile)
         log.notice("Saved profile \(trimmed, privacy: .public)")
+        builtInExtension?.hostDidUse(.profiles)
         profilesChanged()
     }
 
@@ -375,6 +442,7 @@ final class MixerModel {
         capture.retry()
         let name = profile.name
         log.notice("Switched to profile \(name, privacy: .public)")
+        builtInExtension?.hostDidUse(.profiles)
         syncRoutes()
     }
 
@@ -455,6 +523,10 @@ final class MixerModel {
             entries[index].volume = setting.volume
             entries[index].isMuted = setting.isMuted
         }
+        // After the row has the new volume, which the extension may read.
+        if setting.isBoosted {
+            builtInExtension?.hostDidUse(.boost)
+        }
         // Touching a slider gives a failed route, or a failed capture check, another chance.
         routes.clearFailures(for: key)
         capture.retry()
@@ -522,11 +594,11 @@ final class MixerModel {
         )
     }
 
-    /// The first nine profiles answer to Control-Option-1 to 9. Without Pro the saved profiles stay
-    /// untouched but hidden, with no shortcuts.
+    /// The first nine profiles answer to Control-Option-1 to 9. Without them unlocked the saved profiles
+    /// stay untouched but hidden, with no shortcuts.
     private func profilesChanged() {
         hotKeys.unregisterAll()
-        guard ProFeatures.isProfilesEnabled else {
+        guard isProfilesEnabled else {
             profiles = []
             return
         }
@@ -541,6 +613,11 @@ final class MixerModel {
         if !profiles.isEmpty {
             log.notice("Profiles: \(self.profiles.count), with shortcuts: \(shortcuts)")
         }
+    }
+
+    private func applyExtensionAccess() {
+        volumeScale = access(to: .boost) == .unlocked ? .boosted : .standard
+        isProfilesEnabled = access(to: .profiles) == .unlocked
     }
 
     private func endMuteAll() {
@@ -642,7 +719,7 @@ final class MixerModel {
                     systemOutputUID: output.deviceUID,
                     connectedUIDs: connected,
                     scale: volumeScale
-                )
+                ) || builtInExtension?.processesAudio(ofApp: key) == true
             )
         }
     }
