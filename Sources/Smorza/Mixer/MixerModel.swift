@@ -81,6 +81,9 @@ final class MixerModel {
     @ObservationIgnored private var napBlocker: NSObjectProtocol?
     @ObservationIgnored private var restartListener: PropertyListener?
     @ObservationIgnored private var wakeObserver: NSObjectProtocol?
+    @ObservationIgnored private var launchObserver: NSObjectProtocol?
+    /// The devices connected at the last change, nil before the first list: new ones can switch a profile on.
+    @ObservationIgnored private var knownDeviceUIDs: Set<String>?
     /// The extension built into this copy: Smorza Pro in release builds, none in a build of this repository.
     @ObservationIgnored private let builtInExtension: (any SmorzaExtension)?
     @ObservationIgnored private var extensionHost: ExtensionHost?
@@ -140,6 +143,15 @@ final class MixerModel {
             queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.systemDidWake() }
+        }
+        launchObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didLaunchApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            guard let bundleID = app?.bundleIdentifier else { return }
+            MainActor.assumeIsolated { self?.applyProfile(triggeredBy: .appOpened(bundleID: bundleID)) }
         }
         log.notice("Started")
     }
@@ -414,27 +426,42 @@ final class MixerModel {
         )
     }
 
-    /// Saves the mix as it is now: every app in the mixer with its volume and mute. A profile with the
-    /// same name is replaced, so saving "Gaming" again updates it.
-    func saveProfile(named name: String, mutesOtherApps: Bool) {
+    /// Saves the mix as it is now: every app in the mixer with its volume, mute and output. A profile
+    /// with the same name is replaced, so saving "Gaming" again updates it.
+    func saveProfile(named name: String, mutesOtherApps: Bool, trigger: ProfileTrigger? = nil) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         let existing = profiles.first { $0.name.localizedCaseInsensitiveCompare(trimmed) == .orderedSame }
+        let mix = currentMix()
+        var outputs: [String: ProfileOutput] = [:]
+        for key in mix.keys {
+            let settings = store.settings(for: key)
+            if let uid = settings.outputDeviceUID {
+                outputs[key] = ProfileOutput(uid: uid, name: settings.outputDeviceName ?? uid)
+            }
+        }
         let profile = Profile(
             id: existing?.id ?? UUID(),
             name: trimmed,
-            apps: currentMix(),
-            mutesOtherApps: mutesOtherApps
+            apps: mix,
+            mutesOtherApps: mutesOtherApps,
+            outputs: outputs,
+            trigger: trigger
         )
         store.saveProfile(profile)
         log.notice("Saved profile \(trimmed, privacy: .public)")
         builtInExtension?.hostDidUse(.profiles)
         profilesChanged()
+        builtInExtension?.profileDidSave(id: profile.id)
     }
 
     func applyProfile(_ profile: Profile) {
         endSolo(restoring: false)
         muteAll = nil
+        // Outputs first: a volume belongs to the device the app plays on.
+        for (key, output) in profile.outputChanges() {
+            store.setOutputDevice(uid: output?.uid, name: output?.name, for: key)
+        }
         for (key, setting) in profile.changes(from: currentMix()) {
             store.setVolume(setting, for: key, on: outputDeviceUID(for: key))
             routes.clearFailures(for: key)
@@ -444,11 +471,37 @@ final class MixerModel {
         log.notice("Switched to profile \(name, privacy: .public)")
         builtInExtension?.hostDidUse(.profiles)
         syncRoutes()
+        builtInExtension?.profileDidApply(id: profile.id)
     }
 
     func deleteProfile(_ profile: Profile) {
         store.deleteProfile(id: profile.id)
         profilesChanged()
+        builtInExtension?.profileDidDelete(id: profile.id)
+    }
+
+    /// What a profile can switch on for: each connected device, and each app open now.
+    var profileTriggerChoices: [ProfileTrigger] {
+        let devices = output.devices.map { ProfileTrigger.deviceConnects(uid: $0.uid, name: $0.name) }
+        let ownID = Bundle.main.bundleIdentifier
+        let apps = NSWorkspace.shared.runningApplications
+            .filter { $0.activationPolicy == .regular && $0.bundleIdentifier != ownID }
+            .compactMap { app -> ProfileTrigger? in
+                guard let bundleID = app.bundleIdentifier else { return nil }
+                return .appOpens(bundleID: bundleID, name: app.localizedName ?? bundleID)
+            }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return devices + apps
+    }
+
+    /// Switches to the profile set to come on for `event`, if there is one.
+    private func applyProfile(triggeredBy event: ProfileTrigger.Event) {
+        guard isProfilesEnabled, !hasShutDown, let profile = Profile.triggered(by: event, in: profiles) else { return }
+        let name = profile.name
+        log.notice(
+            "Profile \(name, privacy: .public) comes on by itself: \(String(describing: event), privacy: .public)"
+        )
+        applyProfile(profile)
     }
 
     /// Sends the app to `device`, or back to the system output with nil.
@@ -860,6 +913,13 @@ final class MixerModel {
         }
         applyOutputPriority()
         syncRoutes()
+        // The first list is what was there at launch: nothing connected then.
+        let uids = Set(output.devices.map(\.uid))
+        let connected = knownDeviceUIDs.map { uids.subtracting($0) } ?? []
+        knownDeviceUIDs = uids
+        for uid in connected.sorted() {
+            applyProfile(triggeredBy: .deviceConnected(uid: uid))
+        }
     }
 
     /// Makes the first connected device of the user's order the default output, when it is not.

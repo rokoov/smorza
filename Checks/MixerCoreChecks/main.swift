@@ -574,6 +574,40 @@ do {
     expect(MixerSettingsStore(defaults: defaults).profiles.isEmpty, "a deleted profile stays deleted")
 }
 
+// Profile outputs and triggers: old profiles load without them and leave outputs alone, new ones send each
+// listed app to its device or back to the system output, and switch on for their own event only.
+do {
+    let id = UUID()
+    let old =
+        #"{"id":"\#(id.uuidString)","name":"Old","apps":{"zoom":{"volume":1,"isMuted":false}},"mutesOtherApps":false}"#
+    let decoded = try? JSONDecoder().decode(Profile.self, from: Data(old.utf8))
+    expect(decoded?.name == "Old" && decoded?.outputs == nil && decoded?.trigger == nil, "an old profile still loads")
+    expect(decoded?.outputChanges().isEmpty == true, "an old profile leaves outputs alone")
+
+    let headphones = ProfileOutput(uid: "usb-1", name: "Headphones")
+    let gaming = Profile(
+        name: "Gaming",
+        apps: ["discord": AppVolume(volume: 0.6), "steam": AppVolume()],
+        outputs: ["discord": headphones],
+        trigger: .deviceConnects(uid: "usb-1", name: "Headphones")
+    )
+    let outputs = gaming.outputChanges()
+    expect(outputs["discord"] == .some(headphones), "a listed app goes to its saved device")
+    expect(outputs["steam"] == .some(nil), "a listed app saved on the system output goes back to it")
+    expect(outputs["spotify"] == nil, "an app the profile leaves out keeps its output")
+
+    let encoded = try? JSONEncoder().encode(gaming)
+    let roundTrip = encoded.flatMap { try? JSONDecoder().decode(Profile.self, from: $0) }
+    expect(roundTrip == gaming, "outputs and trigger survive saving")
+
+    let meeting = Profile(name: "Meeting", apps: [:], trigger: .appOpens(bundleID: "us.zoom.xos", name: "zoom.us"))
+    let profiles = [gaming, meeting]
+    expect(Profile.triggered(by: .deviceConnected(uid: "usb-1"), in: profiles) == gaming, "a device connects")
+    expect(Profile.triggered(by: .appOpened(bundleID: "us.zoom.xos"), in: profiles) == meeting, "an app opens")
+    expect(Profile.triggered(by: .deviceConnected(uid: "us.zoom.xos"), in: profiles) == nil, "events do not mix")
+    expect(Profile.triggered(by: .appOpened(bundleID: "com.spotify.client"), in: profiles) == nil, "other apps")
+}
+
 // Volume keys: sixteen steps with 100% on the twelfth, boost beyond, fine steps that can leave 100%.
 do {
     var volume = 0.0
