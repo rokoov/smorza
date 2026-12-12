@@ -32,4 +32,4 @@ Out of scope: problems in macOS itself or in Sparkle (please report those to App
 
 ## How Smorza handles your audio
 
-Smorza asks for the System Audio Recording permission so it can change each app's volume. Audio is processed in memory only and is never recorded, saved or sent anywhere. The app has no analytics and no account. Its only network request is the update check, and it installs only updates signed with the developer's EdDSA key.
+Smorza asks for the System Audio Recording permission so it can change each app's volume. Audio is processed in memory only and is never recorded, saved or sent anywhere. The app has no analytics and no account. Its only network requests are the update check and, if you activate Smorza Pro, the license check with Polar, the store that sells it. It installs only updates signed with the developer's EdDSA key.

@@ -37,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             model.defersCaptureCheck = true
         }
         model.start()
+        model.startExtension(showSettings: { [weak self] in self?.showSettings(nil) })
         updater.start()
         NSApp.mainMenu = MainMenu.make(settingsAction: #selector(showSettings(_:)))
         settings = SettingsWindow { [unowned self] in
@@ -130,6 +131,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         welcome.isQuitting = true
+        model.stopExtension()
         model.shutDown()
     }
 

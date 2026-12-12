@@ -6,7 +6,9 @@ How a Smorza release is built, signed and published, and how the app finds out a
 
 - `scripts/release.sh` builds the universal app, signs it ad hoc, zips it and puts it in a disk image. It needs
   Xcode, not only the Command Line Tools: Xcode's tools add the Shortcuts actions and the translations, and the
-  script stops without them. Smorza has
+  script stops without them. A release always has Smorza Pro built in: the script needs a clean checkout of the
+  private `smorza-pro` repository at `../smorza-pro` (or `SMORZA_PRO_PATH`), prints the commit it built, and
+  refuses a test build (`TRIAL_TEST`). Smorza has
   no Apple Developer ID, so a downloaded copy needs **Open Anyway** once (the README explains it). What protects
   updates is Sparkle's own signature, not Apple's.
 - The zip is for Sparkle and the disk image is for people: the website's Download button picks the `.dmg` from

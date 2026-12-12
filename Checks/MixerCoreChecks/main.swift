@@ -1,6 +1,7 @@
 import CoreAudio
 import Foundation
 import MixerCore
+import SmorzaKit
 
 setvbuf(stdout, nil, _IONBF, 0)
 
@@ -173,6 +174,43 @@ do {
     }
 }
 
+// Several output devices: each gets left and right on its own first channels.
+do {
+    let frames = 4
+    let input = TestBuffers(channelsPerBuffer: [2], frames: frames) { _, _, channel in channel == 0 ? 0.2 : 0.6 }
+
+    let twoStereo = TestBuffers(channelsPerBuffer: [2, 2], frames: frames, fill: { _, _, _ in 5 })
+    run(TapRenderer(tapBufferIndex: 0, gain: 1, outputStreamsPerDevice: [1, 1]), input: input, output: twoStereo)
+    expect(nearlyEqual(twoStereo.sample(buffer: 0, frame: 2, channel: 0), 0.2), "first device: left")
+    expect(nearlyEqual(twoStereo.sample(buffer: 0, frame: 2, channel: 1), 0.6), "first device: right")
+    expect(nearlyEqual(twoStereo.sample(buffer: 1, frame: 2, channel: 0), 0.2), "second device: left on its own first")
+    expect(nearlyEqual(twoStereo.sample(buffer: 1, frame: 2, channel: 1), 0.6), "second device: right")
+
+    let oneDevice = TestBuffers(channelsPerBuffer: [2, 2], frames: frames, fill: { _, _, _ in 5 })
+    run(TapRenderer(tapBufferIndex: 0, gain: 1), input: input, output: oneDevice)
+    expect(oneDevice.sample(buffer: 1, frame: 2, channel: 0) == 0, "one device: its later stream stays silent")
+
+    // A split speaker pair, then a mono device.
+    let mixed = TestBuffers(channelsPerBuffer: [1, 1, 1], frames: frames, fill: { _, _, _ in 5 })
+    run(TapRenderer(tapBufferIndex: 0, gain: 1, outputStreamsPerDevice: [2, 1]), input: input, output: mixed)
+    expect(nearlyEqual(mixed.sample(buffer: 0, frame: 1, channel: 0), 0.2), "split device: first stream is left")
+    expect(nearlyEqual(mixed.sample(buffer: 1, frame: 1, channel: 0), 0.6), "split device: second stream is right")
+    expect(nearlyEqual(mixed.sample(buffer: 2, frame: 1, channel: 0), 0.4), "mono second device gets the average")
+
+    let surroundAndStereo = TestBuffers(channelsPerBuffer: [4, 2], frames: frames, fill: { _, _, _ in 5 })
+    run(
+        TapRenderer(tapBufferIndex: 0, gain: 1, outputStreamsPerDevice: [1, 1]),
+        input: input,
+        output: surroundAndStereo
+    )
+    expect(surroundAndStereo.sample(buffer: 0, frame: 0, channel: 3) == 0, "surround device: extra channels silent")
+    expect(nearlyEqual(surroundAndStereo.sample(buffer: 1, frame: 0, channel: 1), 0.6), "stereo device after it")
+
+    for buffers in [input, twoStereo, oneDevice, mixed, surroundAndStereo] {
+        buffers.release()
+    }
+}
+
 // No input at all writes silence instead of leaving stale samples.
 do {
     let input = TestBuffers(channelsPerBuffer: [], frames: 4)
@@ -215,6 +253,108 @@ do {
     for buffers in [loud, output, quiet] {
         buffers.release()
     }
+}
+
+/// Multiplies every sample and remembers what it was handed, for the processor checks.
+final class ScalingProcessor: AudioProcessor {
+    let factor: Float
+    private(set) var framesSeen = 0
+    private(set) var channelCounts: Set<Int> = []
+    private(set) var calls = 0
+
+    init(factor: Float) {
+        self.factor = factor
+    }
+
+    func process(_ samples: UnsafeMutablePointer<Float>, frameCount: Int, channelCount: Int) {
+        calls += 1
+        framesSeen += frameCount
+        channelCounts.insert(channelCount)
+        for index in 0..<(frameCount * channelCount) {
+            samples[index] *= factor
+        }
+    }
+}
+
+// A processor changes the sound before the gain, and the limiter still has the last word.
+do {
+    let frames = 64
+    let input = TestBuffers(channelsPerBuffer: [2], frames: frames) { _, _, channel in channel == 0 ? 0.3 : -0.2 }
+    let output = TestBuffers(channelsPerBuffer: [2], frames: frames)
+    let doubling = ScalingProcessor(factor: 2)
+    let renderer = TapRenderer(tapBufferIndex: 0, gain: 0.5, processor: doubling)
+    run(renderer, input: input, output: output)
+    expect(
+        nearlyEqual(output.sample(buffer: 0, frame: 9, channel: 0), 0.3)
+            && nearlyEqual(output.sample(buffer: 0, frame: 9, channel: 1), -0.2),
+        "a processor that doubles, then half the gain: the tap comes out as it went in"
+    )
+    expect(nearlyEqual(renderer.takePeak(), 0.6), "the meter reads the processed sound")
+    expect(doubling.channelCounts == [2], "the processor gets the tap's channels")
+
+    let loud = ScalingProcessor(factor: 8)
+    let limited = TapRenderer(tapBufferIndex: 0, gain: 1, processor: loud)
+    run(limited, input: input, output: output)
+    var loudest: Float = 0
+    for frame in 0..<frames {
+        loudest = max(loudest, abs(output.sample(buffer: 0, frame: frame, channel: 0)))
+    }
+    expect(loudest <= TapRenderer.ceiling + 1e-6, "what a processor adds stays under the ceiling: \(loudest)")
+
+    let unchanged = TapRenderer(tapBufferIndex: 0, gain: 1, processor: ScalingProcessor(factor: 1))
+    run(unchanged, input: input, output: output)
+    expect(
+        output.sample(buffer: 0, frame: 3, channel: 0) == 0.3 && output.sample(buffer: 0, frame: 3, channel: 1) == -0.2,
+        "a processor that changes nothing passes the sound bit for bit"
+    )
+    input.release()
+    output.release()
+}
+
+// Buffers longer than the processor's room go through it in pieces, every frame once.
+do {
+    let frames = TapRenderer.scratchSamples * 2 + 77
+    let input = TestBuffers(channelsPerBuffer: [2], frames: frames) { _, frame, _ in frame % 3 == 0 ? 0.4 : 0.1 }
+    let output = TestBuffers(channelsPerBuffer: [2], frames: frames)
+    let halving = ScalingProcessor(factor: 0.5)
+    run(TapRenderer(tapBufferIndex: 0, gain: 1, processor: halving), input: input, output: output)
+    expect(halving.framesSeen == frames, "every frame is processed once: \(halving.framesSeen) of \(frames)")
+    expect(halving.calls > 1, "a long buffer goes in pieces")
+    var matches = true
+    for frame in [0, 1, TapRenderer.scratchSamples / 2, TapRenderer.scratchSamples / 2 + 1, frames - 1] {
+        matches =
+            matches
+            && nearlyEqual(output.sample(buffer: 0, frame: frame, channel: 1), (frame % 3 == 0 ? 0.4 : 0.1) * 0.5)
+    }
+    expect(matches, "frames on both sides of a piece's edge come out processed")
+
+    let mono = TestBuffers(channelsPerBuffer: [1], frames: 32) { _, _, _ in 0.25 }
+    let monoOutput = TestBuffers(channelsPerBuffer: [2], frames: 32)
+    let monoProcessor = ScalingProcessor(factor: 2)
+    run(TapRenderer(tapBufferIndex: 0, gain: 1, processor: monoProcessor), input: mono, output: monoOutput)
+    expect(monoProcessor.channelCounts == [1], "a mono tap reaches the processor as one channel")
+    expect(nearlyEqual(monoOutput.sample(buffer: 0, frame: 5, channel: 1), 0.5), "and plays on both sides")
+
+    let silent = TestBuffers(channelsPerBuffer: [], frames: 0)
+    let untouchedProcessor = ScalingProcessor(factor: 2)
+    run(TapRenderer(tapBufferIndex: 0, gain: 1, processor: untouchedProcessor), input: silent, output: monoOutput)
+    expect(untouchedProcessor.calls == 0, "without tap input the processor is not called")
+    expect(monoOutput.sample(buffer: 0, frame: 5, channel: 0) == 0, "and the output is silent")
+    for buffers in [input, output, mono, monoOutput, silent] {
+        buffers.release()
+    }
+}
+
+// A boosted slider keeps the app's hue, brighter or more vivid, inside the colour range.
+do {
+    let blue = IconTint.Color(red: 0.1, green: 0.3, blue: 0.7)
+    let boostedBlue = blue.boosted
+    expect(boostedBlue.blue > blue.blue, "a boosted colour is brighter: \(boostedBlue)")
+    expect(boostedBlue.blue >= boostedBlue.green && boostedBlue.green >= boostedBlue.red, "and keeps its hue")
+    let white = IconTint.Color(red: 1, green: 1, blue: 1).boosted
+    expect(white.red <= 1 && white.green <= 1 && white.blue <= 1, "brightening stops at full: \(white)")
+    let brightRed = IconTint.Color(red: 1, green: 0.4, blue: 0.4)
+    expect(brightRed.boosted != brightRed, "a colour at full brightness still changes when boosted")
 }
 
 // Volume curve.
@@ -444,6 +584,40 @@ do {
     expect(reloaded.profiles == [renamed], "a profile saved again replaces itself and survives a relaunch")
     reloaded.deleteProfile(id: meeting.id)
     expect(MixerSettingsStore(defaults: defaults).profiles.isEmpty, "a deleted profile stays deleted")
+}
+
+// Profile outputs and triggers: old profiles load without them and leave outputs alone, new ones send each
+// listed app to its device or back to the system output, and switch on for their own event only.
+do {
+    let id = UUID()
+    let old =
+        #"{"id":"\#(id.uuidString)","name":"Old","apps":{"zoom":{"volume":1,"isMuted":false}},"mutesOtherApps":false}"#
+    let decoded = try? JSONDecoder().decode(Profile.self, from: Data(old.utf8))
+    expect(decoded?.name == "Old" && decoded?.outputs == nil && decoded?.trigger == nil, "an old profile still loads")
+    expect(decoded?.outputChanges().isEmpty == true, "an old profile leaves outputs alone")
+
+    let headphones = ProfileOutput(uid: "usb-1", name: "Headphones")
+    let gaming = Profile(
+        name: "Gaming",
+        apps: ["discord": AppVolume(volume: 0.6), "steam": AppVolume()],
+        outputs: ["discord": headphones],
+        trigger: .deviceConnects(uid: "usb-1", name: "Headphones")
+    )
+    let outputs = gaming.outputChanges()
+    expect(outputs["discord"] == .some(headphones), "a listed app goes to its saved device")
+    expect(outputs["steam"] == .some(nil), "a listed app saved on the system output goes back to it")
+    expect(outputs["spotify"] == nil, "an app the profile leaves out keeps its output")
+
+    let encoded = try? JSONEncoder().encode(gaming)
+    let roundTrip = encoded.flatMap { try? JSONDecoder().decode(Profile.self, from: $0) }
+    expect(roundTrip == gaming, "outputs and trigger survive saving")
+
+    let meeting = Profile(name: "Meeting", apps: [:], trigger: .appOpens(bundleID: "us.zoom.xos", name: "zoom.us"))
+    let profiles = [gaming, meeting]
+    expect(Profile.triggered(by: .deviceConnected(uid: "usb-1"), in: profiles) == gaming, "a device connects")
+    expect(Profile.triggered(by: .appOpened(bundleID: "us.zoom.xos"), in: profiles) == meeting, "an app opens")
+    expect(Profile.triggered(by: .deviceConnected(uid: "us.zoom.xos"), in: profiles) == nil, "events do not mix")
+    expect(Profile.triggered(by: .appOpened(bundleID: "com.spotify.client"), in: profiles) == nil, "other apps")
 }
 
 // Volume keys: sixteen steps with 100% on the twelfth, boost beyond, fine steps that can leave 100%.

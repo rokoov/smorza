@@ -7,6 +7,9 @@ mixer on Windows. Nothing to install besides the app: no audio driver, no kernel
 process taps that macOS 14.4 and later provide. Smorza was called Volume Mixer until 0.2.1.
 [smorza.app](https://smorza.app)
 
+An optional one-time unlock, [Smorza Pro](#smorza-pro), adds a ring under the pointer, an equalizer for each app,
+boost and automation.
+
 - A slider and a mute button for each app that plays sound, and the output device's own volume on top
 - An output device per app: Spotify on the speakers, Discord in the AirPods. Point at an app's row and pick the
   device from the button that appears next to its slider, or right-click the row. If the device goes away the app
@@ -35,8 +38,8 @@ process taps that macOS 14.4 and later provide. Smorza was called Volume Mixer u
 - Actions for the Shortcuts app and `smorza://` links for Terminal and Raycast (see
   [Shortcuts and links](#shortcuts-and-links))
 - Browsers and Electron apps play sound from helper processes; those fold into their app (Chrome, Safari, Discord)
-- Apps at 100% on the default output are never touched. Only apps you turn down, mute or send to another device
-  go through the mixer
+- Apps at 100% on the default output are never touched. Only apps you turn down, mute, send to another device or
+  use a Smorza Pro feature on go through the mixer
 - A welcome window explains the one permission Smorza needs before macOS asks for it
 - Updates itself: checks once a day and asks before installing
 - Settings, behind the gear in the panel: open at login, shortcuts, the volume keys, the output order, ignored
@@ -63,7 +66,7 @@ Needs macOS 14.4 Sonoma or later.
 3. A welcome window explains the one permission Smorza needs. Click **Continue**, and when macOS asks to let
    Smorza record system audio, click **Allow**: that is how an app's sound reaches the mixer. Nothing is
    recorded or saved. The only network traffic is the daily update check, which reads the release feed on
-   smorza.app.
+   smorza.app, and the license check if you activate Smorza Pro.
 4. Click the sliders icon in the menu bar to open the mixer.
 
 From then on Smorza updates itself: it checks once a day and asks before installing.
@@ -156,6 +159,7 @@ disappears, helpers show under their own names.
 | `Sources/Smorza/App` | Entry point, menu bar icon and panel, shortcuts, links, login item, updates, logging |
 | `Resources/*.xcstrings` | Every string and its German, French, Croatian and Japanese translation |
 | `Checks/MixerCoreChecks` | Checks for `MixerCore`, run by `scripts/check.sh` |
+| `SmorzaKit` | The protocols an extension built into the app implements: sound processing per app, panel rows, settings tabs |
 
 ## Performance
 
@@ -176,20 +180,30 @@ and 0.3% in the mixer. The level meters only run while the panel is open.
 - Smorza is signed ad hoc rather than with an Apple Developer ID, so macOS may ask for its permissions again
   after an update (Accessibility, if you use the volume keys)
 
+## Smorza Pro
+
+The mixer is free and open source, and stays that way. Smorza Pro is an optional one-time unlock for $3.99, with
+a free 3-day trial and no account:
+
+- Smorza Ring: hold Control-Option-Space and a ring opens under the pointer, to mute an app, change its output or
+  switch a profile
+- An equalizer for each app, with presets and your own
+- Boost quiet apps up to 200%, with a limiter so nothing clips
+- Auto-ducking: other apps turn down while a call app uses the microphone, and come back after
+- Profiles: save a mix and switch to it by shortcut, from the ring, when a device connects or when an app opens
+- Night mode and loudness match, several outputs at once, balance and mono, and play, pause and skip in the panel
+
+Smorza Pro is built into Smorza from [smorza.app](https://smorza.app) and the GitHub releases: start the trial or
+enter a license in **Settings → Smorza Pro**. Its code is not open source and is not in this repository, so a
+build from these sources is the free mixer. Activating a license sends the key, the Mac's name and model and the
+app version to Polar, the store that sells Smorza Pro, and Smorza checks the license with Polar again from time to
+time. The trial needs no network.
+
 ## Roadmap
 
 The mixer stays free. Next for everyone: scrolling on the menu bar icon, and more languages.
 
-Pro, coming soon, a one-time unlock for automation:
-
-- Call ducking: other apps turn down while you are in a call
-- Global microphone mute with a menu bar indicator
-- Profiles: save a mix and switch by shortcut, when a device connects or when an app launches
-- Boost quiet apps up to 200%, with a limiter so nothing clips
-- Night mode: a gentle compressor on every app for late-night listening
-- A command palette: type "spotify 30" or "discord to airpods"
-
-Maybe later, if people ask for them: an equalizer per app, trackpad edge gestures, MIDI controllers.
+Maybe later, if people ask for them: trackpad edge gestures, MIDI controllers.
 
 ## Uninstall
 

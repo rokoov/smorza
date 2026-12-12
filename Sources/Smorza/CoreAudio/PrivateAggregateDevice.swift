@@ -12,14 +12,22 @@ enum PrivateAggregateDevice {
     /// MacBook Air, a route costs about 1.1% of a core in coreaudiod either way.
     static let bufferFrames: UInt32 = 256
 
-    static func make(name: String, outputDeviceUID: String, tapUUID: UUID) throws -> AudioObjectID {
+    /// The first of `outputDeviceUIDs` is the clock; the others follow it through drift compensation.
+    static func make(name: String, outputDeviceUIDs: [String], tapUUID: UUID) throws -> AudioObjectID {
+        guard let mainUID = outputDeviceUIDs.first else {
+            throw CoreAudioError(operation: "Creating \(name)", status: kAudioHardwareBadDeviceError)
+        }
+        let subDevices: [[String: Any]] = outputDeviceUIDs.enumerated().map { index, uid in
+            index == 0
+                ? [kAudioSubDeviceUIDKey: uid] : [kAudioSubDeviceUIDKey: uid, kAudioSubDeviceDriftCompensationKey: 1]
+        }
         let composition: [String: Any] = [
             kAudioAggregateDeviceNameKey: name,
             kAudioAggregateDeviceUIDKey: uidPrefix + UUID().uuidString,
-            kAudioAggregateDeviceMainSubDeviceKey: outputDeviceUID,
+            kAudioAggregateDeviceMainSubDeviceKey: mainUID,
             kAudioAggregateDeviceIsPrivateKey: true,
             kAudioAggregateDeviceIsStackedKey: false,
-            kAudioAggregateDeviceSubDeviceListKey: [[kAudioSubDeviceUIDKey: outputDeviceUID]],
+            kAudioAggregateDeviceSubDeviceListKey: subDevices,
             kAudioAggregateDeviceTapListKey: [
                 [kAudioSubTapUIDKey: tapUUID.uuidString, kAudioSubTapDriftCompensationKey: true]
             ],
@@ -49,6 +57,18 @@ enum PrivateAggregateDevice {
             throw CoreAudioError(operation: "Finding the tap's stream", status: kAudioHardwareUnspecifiedError)
         }
         return inputs - 1
+    }
+
+    /// How many output streams each of the aggregate's devices brings, in the order the IO callback gets them, or
+    /// nothing when they do not add up to the aggregate's own, so the renderer treats them as one device.
+    static func outputStreamCounts(of aggregateID: AudioObjectID) -> [Int] {
+        let subDevices = (try? aggregateID.readObjectIDs(kAudioAggregateDevicePropertyActiveSubDeviceList)) ?? []
+        let counts = subDevices.map { $0.streamCount(scope: kAudioObjectPropertyScopeOutput) }
+        guard counts.reduce(0, +) == aggregateID.streamCount(scope: kAudioObjectPropertyScopeOutput) else {
+            log.error("The route's devices bring \(counts) output streams, which does not add up")
+            return []
+        }
+        return counts
     }
 
     /// Marks the output device's own input streams (a headset microphone) unused for one IO

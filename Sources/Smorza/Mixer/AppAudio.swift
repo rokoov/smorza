@@ -15,6 +15,8 @@ struct AppAudio {
     let outputDeviceID: AudioObjectID
     let outputDeviceUID: String
     let outputSymbol: String
+    /// Connected devices the app also plays on, besides `outputDeviceID`.
+    let extraOutputDeviceIDs: [AudioObjectID]
     /// Turned down, muted, or playing on another device than the system output.
     let needsRoute: Bool
 

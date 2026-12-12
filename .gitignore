@@ -1,4 +1,5 @@
 .build/
+.build-pro/
 build/
 .swiftpm/
 xcuserdata/

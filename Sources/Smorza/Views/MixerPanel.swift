@@ -1,5 +1,6 @@
 import AppKit
 import MixerCore
+import SmorzaKit
 import SwiftUI
 
 /// The menu bar panel: the output volume, a row per app, the output devices and the footer.
@@ -63,7 +64,9 @@ struct MixerPanel: View {
             if model.captureState == .blocked || (model.captureState == .checking && model.wasCaptureBlocked) {
                 CaptureNotice(isRetrying: model.captureState == .checking, onRetry: model.retryCaptureCheck)
             }
+            extensionRows(.aboveApps)
             apps
+            extensionRows(.belowApps)
             if model.captureState == .checking, !model.wasCaptureBlocked, model.entries.contains(where: \.isAdjusted) {
                 Label(
                     "Waiting for permission to hear other apps. If macOS asks, click Allow.",
@@ -87,11 +90,13 @@ struct MixerPanel: View {
                 Divider()
                 OutputPicker(output: model.output)
             }
-            if ProFeatures.isProfilesEnabled, isSavingProfile {
+            if model.isProfilesEnabled, isSavingProfile {
                 Divider()
                 ProfileEditor(
-                    onSave: { name, mutesOtherApps in
-                        model.saveProfile(named: name, mutesOtherApps: mutesOtherApps)
+                    profiles: model.profiles,
+                    triggers: model.profileTriggerChoices,
+                    onSave: { name, mutesOtherApps, trigger in
+                        model.saveProfile(named: name, mutesOtherApps: mutesOtherApps, trigger: trigger)
                         isSavingProfile = false
                     },
                     onCancel: { isSavingProfile = false }
@@ -138,12 +143,21 @@ struct MixerPanel: View {
                     onTogglePin: { model.togglePin(for: entry.id) },
                     onIgnore: { model.ignore(entry.id) },
                     onHover: { hover(entry.id, isInside: $0) },
-                    tint: tintsSliders ? model.appTints.tint(for: entry.id, icon: entry.icon) : nil
+                    tint: tintsSliders ? model.appTints.tint(for: entry.id, icon: entry.icon) : nil,
+                    extraMenuItems: model.extensionMenuItems(for: entry.id)
                 )
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .padding(PanelMetrics.padding)
+    }
+
+    /// Rows the built-in extension adds; none without one.
+    @ViewBuilder
+    private func extensionRows(_ placement: PanelRow.Placement) -> some View {
+        ForEach(model.extensionPanelRows.filter { $0.placement == placement }) { row in
+            row.content
+        }
     }
 
     private func hover(_ row: String, isInside: Bool) {
@@ -192,7 +206,7 @@ struct MixerPanel: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
-            if ProFeatures.isProfilesEnabled {
+            if model.isProfilesEnabled {
                 ProfilesMenu(
                     profiles: model.profiles,
                     onApply: model.applyProfile,

@@ -791,6 +791,34 @@
         }
       }
     },
+    "General": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allgemein"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Général"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Općenito"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一般"
+          }
+        }
+      }
+    },
     "Gives every app its mute from before": {
       "localizations": {
         "de": {
@@ -1515,6 +1543,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "キーを捕捉するには \"アクセシビリティ\" での設定が必要です。"
+          }
+        }
+      }
+    },
+    "Never": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jamais"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nikad"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "しない"
           }
         }
       }
@@ -2695,58 +2751,30 @@
         }
       }
     },
-    "Smart call ducking, profiles and a limiter for each app.": {
+    "Smorza Pro: $3.99, one time": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Automatisch leiser bei Anrufen, Profile und ein Limiter pro App."
+            "value": "Smorza Pro: 3,99 $, einmalig"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atténuation automatique pendant les appels, profils et limiteur par app."
+            "value": "Smorza Pro : 3,99 $, paiement unique"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Automatsko stišavanje tijekom poziva, profili i limiter za svaku aplikaciju."
+            "value": "Smorza Pro: 3,99 $, jednokratno"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "通話時の自動音量調整やアプリごとに音量範囲を設定し、それらをプロファイルで管理します。"
-          }
-        }
-      }
-    },
-    "Smorza Pro: coming soon, $2.99 once": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Smorza Pro: bald, einmalig 2,99 $"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Smorza Pro : bientôt, 2,99 $ une fois"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Smorza Pro: uskoro, jednokratno 2,99 $"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Smorza Pro は近日公開で買い切り価格 $2.99 です。"
+            "value": "Smorza Pro：$3.99（買い切り）"
           }
         }
       }
@@ -3059,6 +3087,34 @@
         }
       }
     },
+    "Switch on by itself": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch wechseln"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer automatiquement"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uključi automatski"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動で切り替え"
+          }
+        }
+      }
+    },
     "Switch to the first connected device below": {
       "localizations": {
         "de": {
@@ -3195,6 +3251,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mac の音量"
+          }
+        }
+      }
+    },
+    "The Smorza Ring, an equalizer for each app, boost, auto-ducking and profiles. Smorza from smorza.app has it built in, with a free 3-day trial.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza Ring, ein Equalizer pro App, Boost, automatisches Absenken und Profile. In Smorza von smorza.app ist es eingebaut, mit einer kostenlosen Testphase von 3 Tagen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza Ring, un égaliseur par app, le boost, l’atténuation automatique et les profils. Smorza sur smorza.app l’intègre, avec un essai gratuit de 3 jours."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza Ring, ekvilizator za svaku aplikaciju, pojačanje, automatsko stišavanje i profili. Ugrađen je u Smorzu sa smorza.app, uz besplatno probno razdoblje od 3 dana."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza Ring、アプリごとのイコライザ、ブースト、自動ダッキング、プロファイル。smorza.app 版の Smorza に組み込まれていて、3 日間無料で試せます。"
           }
         }
       }
@@ -3895,6 +3979,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Smorza へようこそ"
+          }
+        }
+      }
+    },
+    "When a device connects": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn ein Gerät verbunden wird"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand un appareil se connecte"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad se spoji uređaj"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスの接続時"
+          }
+        }
+      }
+    },
+    "When an app opens": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn eine App geöffnet wird"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand une app s’ouvre"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad se otvori aplikacija"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリの起動時"
           }
         }
       }

@@ -4,6 +4,7 @@ import Foundation
 import KeyboardShortcuts
 import MixerCore
 import Observation
+import SmorzaKit
 
 /// The state the panel shows, and the link between the audio clients, the saved settings, the
 /// capture check and the routes.
@@ -35,8 +36,14 @@ final class MixerModel {
     let output = SystemOutput()
     /// The volume of alert and notification sounds.
     let alerts = AlertVolume()
-    /// How far the sliders go: to 100%, or to 200% where boost is on.
-    let volumeScale = ProFeatures.volumeScale
+    /// How far the sliders go: to 100%, or to 200% where the built-in extension unlocks boost.
+    private(set) var volumeScale = VolumeScale.standard
+    /// Saved mixes and their shortcuts, where the built-in extension unlocks them.
+    private(set) var isProfilesEnabled = false
+    /// The settings window's tab, when the built-in extension adds tabs: the window's own settings, or one of the
+    /// extension's by id.
+    var settingsTab = MixerModel.generalSettingsTab
+    static let generalSettingsTab = "general"
     let volumeKeys = VolumeKeys()
     let meters = MeterLevels()
     /// Each app's colour, for sliders tinted with it.
@@ -74,6 +81,17 @@ final class MixerModel {
     @ObservationIgnored private var napBlocker: NSObjectProtocol?
     @ObservationIgnored private var restartListener: PropertyListener?
     @ObservationIgnored private var wakeObserver: NSObjectProtocol?
+    @ObservationIgnored private var launchObserver: NSObjectProtocol?
+    /// The devices connected at the last change, nil before the first list: new ones can switch a profile on.
+    @ObservationIgnored private var knownDeviceUIDs: Set<String>?
+    /// The extension built into this copy: Smorza Pro in release builds, none in a build of this repository.
+    @ObservationIgnored private let builtInExtension: (any SmorzaExtension)?
+    @ObservationIgnored private var extensionHost: ExtensionHost?
+
+    init() {
+        builtInExtension = BuiltInExtension.make()
+        applyExtensionAccess()
+    }
 
     var captureState: CaptureCheckController.State { capture.state }
     var wasCaptureBlocked: Bool { capture.wasBlocked }
@@ -89,6 +107,9 @@ final class MixerModel {
         capture.onFinish = { [weak self] in self?.syncRoutes() }
         routes.onRetry = { [weak self] in self?.syncRoutes() }
         routes.onRoutesChanged = { [weak self] in self?.updateBackgroundWork() }
+        routes.makeProcessor = { [weak self] key, sampleRate in
+            self?.builtInExtension?.makeProcessor(forApp: key, sampleRate: sampleRate)
+        }
         output.start()
         hasLoadedOutput = true
         applyOutputPriority()
@@ -123,7 +144,64 @@ final class MixerModel {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.systemDidWake() }
         }
+        launchObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didLaunchApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            guard let bundleID = app?.bundleIdentifier else { return }
+            MainActor.assumeIsolated { self?.applyProfile(triggeredBy: .appOpened(bundleID: bundleID)) }
+        }
         log.notice("Started")
+    }
+
+    /// Starts the built-in extension once the mixer runs. `showSettings` opens the settings window.
+    func startExtension(showSettings: @escaping () -> Void) {
+        guard let builtInExtension, extensionHost == nil else { return }
+        let host = ExtensionHost(model: self, showSettings: showSettings)
+        extensionHost = host
+        builtInExtension.start(host: host)
+    }
+
+    func stopExtension() {
+        guard extensionHost != nil else { return }
+        builtInExtension?.stop()
+    }
+
+    var hasBuiltInExtension: Bool { builtInExtension != nil }
+
+    /// How the built-in extension offers one of the features this app implements; hidden without one.
+    func access(to feature: HostFeature) -> FeatureAccess {
+        builtInExtension?.access(to: feature) ?? .hidden
+    }
+
+    /// The user reached for a locked feature.
+    func requestAccess(to feature: HostFeature) {
+        builtInExtension?.requestAccess(to: feature)
+    }
+
+    var extensionPanelRows: [PanelRow] { builtInExtension?.panelRows() ?? [] }
+    var extensionSettingsTabs: [SettingsTab] { builtInExtension?.settingsTabs() ?? [] }
+    var extensionShortcutRows: [SettingsRow] { builtInExtension?.shortcutRows() ?? [] }
+
+    func extensionMenuItems(for key: String) -> [AppMenuItem] {
+        builtInExtension?.appMenuItems(forApp: key) ?? []
+    }
+
+    /// A trial started or ended, or a license came or went: the sliders, profiles and routes follow, and
+    /// every route is built again so it gets or loses its processor.
+    func extensionChanged() {
+        applyExtensionAccess()
+        profilesChanged()
+        syncRoutes()
+        routes.rebuildAll(reason: "the extension changed")
+    }
+
+    /// What the extension does to one app's sound changed, so the app may need a route or no longer.
+    func processingChanged(for key: String) {
+        routes.clearFailures(for: key)
+        syncRoutes()
     }
 
     /// Sample rows for README screenshots. The model is never started, so nothing is routed.
@@ -348,26 +426,44 @@ final class MixerModel {
         )
     }
 
-    /// Saves the mix as it is now: every app in the mixer with its volume and mute. A profile with the
-    /// same name is replaced, so saving "Gaming" again updates it.
-    func saveProfile(named name: String, mutesOtherApps: Bool) {
+    /// Saves the mix as it is now: every app in the mixer with its volume, mute and output. A profile
+    /// with the same name is replaced, so saving "Gaming" again updates it. Returns the profile's id.
+    @discardableResult
+    func saveProfile(named name: String, mutesOtherApps: Bool, trigger: ProfileTrigger? = nil) -> UUID? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard !trimmed.isEmpty else { return nil }
         let existing = profiles.first { $0.name.localizedCaseInsensitiveCompare(trimmed) == .orderedSame }
+        let mix = currentMix()
+        var outputs: [String: ProfileOutput] = [:]
+        for key in mix.keys {
+            let settings = store.settings(for: key)
+            if let uid = settings.outputDeviceUID {
+                outputs[key] = ProfileOutput(uid: uid, name: settings.outputDeviceName ?? uid)
+            }
+        }
         let profile = Profile(
             id: existing?.id ?? UUID(),
             name: trimmed,
-            apps: currentMix(),
-            mutesOtherApps: mutesOtherApps
+            apps: mix,
+            mutesOtherApps: mutesOtherApps,
+            outputs: outputs,
+            trigger: trigger
         )
         store.saveProfile(profile)
         log.notice("Saved profile \(trimmed, privacy: .public)")
+        builtInExtension?.hostDidUse(.profiles)
         profilesChanged()
+        builtInExtension?.profileDidSave(id: profile.id)
+        return profile.id
     }
 
     func applyProfile(_ profile: Profile) {
         endSolo(restoring: false)
         muteAll = nil
+        // Outputs first: a volume belongs to the device the app plays on.
+        for (key, output) in profile.outputChanges() {
+            store.setOutputDevice(uid: output?.uid, name: output?.name, for: key)
+        }
         for (key, setting) in profile.changes(from: currentMix()) {
             store.setVolume(setting, for: key, on: outputDeviceUID(for: key))
             routes.clearFailures(for: key)
@@ -375,12 +471,39 @@ final class MixerModel {
         capture.retry()
         let name = profile.name
         log.notice("Switched to profile \(name, privacy: .public)")
+        builtInExtension?.hostDidUse(.profiles)
         syncRoutes()
+        builtInExtension?.profileDidApply(id: profile.id)
     }
 
     func deleteProfile(_ profile: Profile) {
         store.deleteProfile(id: profile.id)
         profilesChanged()
+        builtInExtension?.profileDidDelete(id: profile.id)
+    }
+
+    /// What a profile can switch on for: each connected device, and each app open now.
+    var profileTriggerChoices: [ProfileTrigger] {
+        let devices = output.devices.map { ProfileTrigger.deviceConnects(uid: $0.uid, name: $0.name) }
+        let ownID = Bundle.main.bundleIdentifier
+        let apps = NSWorkspace.shared.runningApplications
+            .filter { $0.activationPolicy == .regular && $0.bundleIdentifier != ownID }
+            .compactMap { app -> ProfileTrigger? in
+                guard let bundleID = app.bundleIdentifier else { return nil }
+                return .appOpens(bundleID: bundleID, name: app.localizedName ?? bundleID)
+            }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return devices + apps
+    }
+
+    /// Switches to the profile set to come on for `event`, if there is one.
+    private func applyProfile(triggeredBy event: ProfileTrigger.Event) {
+        guard isProfilesEnabled, !hasShutDown, let profile = Profile.triggered(by: event, in: profiles) else { return }
+        let name = profile.name
+        log.notice(
+            "Profile \(name, privacy: .public) comes on by itself: \(String(describing: event), privacy: .public)"
+        )
+        applyProfile(profile)
     }
 
     /// Sends the app to `device`, or back to the system output with nil.
@@ -455,6 +578,10 @@ final class MixerModel {
             entries[index].volume = setting.volume
             entries[index].isMuted = setting.isMuted
         }
+        // After the row has the new volume, which the extension may read.
+        if setting.isBoosted {
+            builtInExtension?.hostDidUse(.boost)
+        }
         // Touching a slider gives a failed route, or a failed capture check, another chance.
         routes.clearFailures(for: key)
         capture.retry()
@@ -522,11 +649,11 @@ final class MixerModel {
         )
     }
 
-    /// The first nine profiles answer to Control-Option-1 to 9. Without Pro the saved profiles stay
-    /// untouched but hidden, with no shortcuts.
+    /// The first nine profiles answer to Control-Option-1 to 9. Without them unlocked the saved profiles
+    /// stay untouched but hidden, with no shortcuts.
     private func profilesChanged() {
         hotKeys.unregisterAll()
-        guard ProFeatures.isProfilesEnabled else {
+        guard isProfilesEnabled else {
             profiles = []
             return
         }
@@ -541,6 +668,11 @@ final class MixerModel {
         if !profiles.isEmpty {
             log.notice("Profiles: \(self.profiles.count), with shortcuts: \(shortcuts)")
         }
+    }
+
+    private func applyExtensionAccess() {
+        volumeScale = access(to: .boost) == .unlocked ? .boosted : .standard
+        isProfilesEnabled = access(to: .profiles) == .unlocked
     }
 
     private func endMuteAll() {
@@ -576,6 +708,12 @@ final class MixerModel {
         identities = clients.mapValues { resolver.identity(for: $0) }
         resolver.forget(allBut: Set(clients.values.map(\.pid)))
         syncRoutes()
+        builtInExtension?.hostAppsDidChange()
+    }
+
+    /// Apps recording from a microphone now, by key, listed in the mixer or not.
+    var appsUsingMicrophone: Set<String> {
+        Set(monitor.clients.values.filter(\.isUsingInput).compactMap { identities[$0.objectID]?.key })
     }
 
     private func syncRoutes() {
@@ -603,6 +741,7 @@ final class MixerModel {
                     label: app.identity.name,
                     processObjectIDs: app.processObjectIDs,
                     outputDevice: app.outputDeviceID,
+                    extraOutputDevices: app.extraOutputDeviceIDs,
                     gain: app.volume.gain,
                     isPlaying: app.isPlaying,
                     isWanted: canRoute && app.needsRoute
@@ -629,6 +768,7 @@ final class MixerModel {
             let device = output.device(withUID: deviceUID)
             var volume = settings.volume(on: deviceUID)
             volume.volume = volumeScale.clamped(volume.volume)
+            let extraOutputs = extraOutputDevices(for: key, besides: deviceUID)
             return AppAudio(
                 identity: identity,
                 clients: clientsByKey[key, default: []],
@@ -638,12 +778,23 @@ final class MixerModel {
                 outputDeviceID: device?.id ?? output.deviceID,
                 outputDeviceUID: deviceUID,
                 outputSymbol: device?.symbolName ?? output.symbolName,
+                extraOutputDeviceIDs: extraOutputs,
                 needsRoute: settings.needsRoute(
                     systemOutputUID: output.deviceUID,
                     connectedUIDs: connected,
                     scale: volumeScale
-                )
+                ) || !extraOutputs.isEmpty || builtInExtension?.processesAudio(ofApp: key) == true
             )
+        }
+    }
+
+    /// The connected devices the extension also plays the app on, without the one it plays on anyway.
+    private func extraOutputDevices(for key: String, besides deviceUID: String) -> [AudioObjectID] {
+        guard let uids = builtInExtension?.additionalOutputs(forApp: key), !uids.isEmpty else { return [] }
+        var seen: Set<String> = [deviceUID]
+        return uids.compactMap { uid in
+            guard seen.insert(uid).inserted else { return nil }
+            return output.device(withUID: uid)?.id
         }
     }
 
@@ -764,6 +915,13 @@ final class MixerModel {
         }
         applyOutputPriority()
         syncRoutes()
+        // The first list is what was there at launch: nothing connected then.
+        let uids = Set(output.devices.map(\.uid))
+        let connected = knownDeviceUIDs.map { uids.subtracting($0) } ?? []
+        knownDeviceUIDs = uids
+        for uid in connected.sorted() {
+            applyProfile(triggeredBy: .deviceConnected(uid: uid))
+        }
     }
 
     /// Makes the first connected device of the user's order the default output, when it is not.

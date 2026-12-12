@@ -1,6 +1,7 @@
 import CoreAudio
 import Foundation
 import MixerCore
+import SmorzaKit
 
 /// Plays one app's audio at its own volume on one output device.
 ///
@@ -13,6 +14,9 @@ final class ProcessTap {
     let label: String
     let outputDevice: AudioObjectID
     let deviceUID: String
+    /// Devices that play the app as well; `outputDevice` stays the clock.
+    let extraOutputDevices: [AudioObjectID]
+    let extraDeviceUIDs: [String]
     private(set) var processObjectIDs: [AudioObjectID]
     private(set) var isRunning = false
 
@@ -24,21 +28,40 @@ final class ProcessTap {
     private var aggregateID = AudioObjectID.unknown
     private var ioProcID: AudioDeviceIOProcID?
 
-    init(label: String, processObjectIDs: [AudioObjectID], outputDevice: AudioObjectID, gain: Float) throws {
+    /// `processor`, made for this route, changes the app's sound before its gain.
+    init(
+        label: String,
+        processObjectIDs: [AudioObjectID],
+        outputDevice: AudioObjectID,
+        extraOutputDevices: [AudioObjectID] = [],
+        gain: Float,
+        processor: (any AudioProcessor)? = nil
+    ) throws {
         self.label = label
         self.processObjectIDs = processObjectIDs
         self.outputDevice = outputDevice
+        self.extraOutputDevices = extraOutputDevices
         deviceUID = try outputDevice.readString(kAudioDevicePropertyDeviceUID)
+        extraDeviceUIDs = try extraOutputDevices.map { try $0.readString(kAudioDevicePropertyDeviceUID) }
         let tapUUID = UUID()
-        let parts = try Self.makeTapAndAggregate(of: processObjectIDs, tapUUID: tapUUID, outputDeviceUID: deviceUID)
+        let parts = try Self.makeTapAndAggregate(
+            of: processObjectIDs,
+            tapUUID: tapUUID,
+            outputDeviceUIDs: [deviceUID] + extraDeviceUIDs
+        )
         self.tapUUID = tapUUID
         tapID = parts.tapID
         aggregateID = parts.aggregateID
         inputsAheadOfTap = parts.tapStreamIndex
         // The limiter's release is timed in samples at the rate the route will run at.
-        let sampleRate =
-            (try? outputDevice.read(kAudioDevicePropertyNominalSampleRate, initial: Float64(48_000))) ?? 48_000
-        renderer = TapRenderer(tapBufferIndex: parts.tapStreamIndex, gain: gain, sampleRate: sampleRate)
+        renderer = TapRenderer(
+            tapBufferIndex: parts.tapStreamIndex,
+            gain: gain,
+            sampleRate: Self.sampleRate(of: outputDevice),
+            processor: processor,
+            outputStreamsPerDevice: extraOutputDevices.isEmpty
+                ? [] : PrivateAggregateDevice.outputStreamCounts(of: parts.aggregateID)
+        )
         do {
             try createIOProc()
         } catch {
@@ -48,6 +71,11 @@ final class ProcessTap {
     }
 
     deinit { invalidate() }
+
+    /// The rate a route to `device` runs at: the output device is the route's clock.
+    static func sampleRate(of device: AudioObjectID) -> Double {
+        (try? device.read(kAudioDevicePropertyNominalSampleRate, initial: Float64(48_000))) ?? 48_000
+    }
 
     var gain: Float {
         get { renderer.gain }
@@ -111,7 +139,7 @@ final class ProcessTap {
     private static func makeTapAndAggregate(
         of processObjectIDs: [AudioObjectID],
         tapUUID: UUID,
-        outputDeviceUID: String
+        outputDeviceUIDs: [String]
     ) throws -> (tapID: AudioObjectID, aggregateID: AudioObjectID, tapStreamIndex: Int) {
         var tapID = AudioObjectID.unknown
         var aggregateID = AudioObjectID.unknown
@@ -120,7 +148,7 @@ final class ProcessTap {
             try check(AudioHardwareCreateProcessTap(description, &tapID), "Creating the tap")
             aggregateID = try PrivateAggregateDevice.make(
                 name: "Smorza route",
-                outputDeviceUID: outputDeviceUID,
+                outputDeviceUIDs: outputDeviceUIDs,
                 tapUUID: tapUUID
             )
             return (tapID, aggregateID, try PrivateAggregateDevice.tapStreamIndex(of: aggregateID))
