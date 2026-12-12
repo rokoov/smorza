@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0 (2026-12-12)
+
+New:
+
+- Smorza Pro, an optional one-time unlock for $3.99 with a free 3-day trial. It adds the Smorza Ring: hold
+  Control-Option-Space and a ring opens under the pointer to mute an app, change its output or switch a profile.
+  It also adds an equalizer for each app, boost up to 200% with a limiter, auto-ducking during calls, profiles
+  that switch on when a device connects or an app opens, night mode and loudness match, several outputs at once,
+  balance and mono, and play, pause and skip in the panel. Start the trial or enter a license in Settings ›
+  Smorza Pro. It is built into Smorza from smorza.app and the GitHub releases; its code is not in this
+  repository, so a build from source is the free mixer.
+- Settings has tabs: General, and Smorza Pro.
+
+The free mixer works as before, and apps at 100% on the default output still never go through Smorza.
+
 ## 0.4.1 (2026-12-11)
 
 New:
