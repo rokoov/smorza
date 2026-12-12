@@ -5,21 +5,25 @@
 #   scripts/build.sh install   build, copy to /Applications and launch
 # SIGN_IDENTITY picks a signing certificate, used with the hardened runtime; without one the app
 # is signed ad hoc.
+# Smorza Pro is built in when its checkout is at ../smorza-pro or SMORZA_PRO_PATH names it;
+# SMORZA_PRO=0 builds the free app anyway.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-swift build -c release --product Smorza
 source scripts/bundle.sh
+pro=$(smorza_pro_checkout)
+use_variant "$pro"
+swift build -c release --scratch-path "$SCRATCH" --product Smorza
 
 APP="build/Smorza.app"
-products=$(swift build -c release --show-bin-path)
+products=$(swift build -c release --scratch-path "$SCRATCH" --show-bin-path)
 shopt -s nullglob
 resources=("$products"/*.bundle)
 shopt -u nullglob
 staged=$(make_app "$products/Smorza" "$products/Sparkle.framework" ${resources[@]+"${resources[@]}"})
 sign_app "$staged"
 deliver_app "$staged" "$APP"
-echo "Built $APP"
+echo "Built $APP${pro:+ with Smorza Pro}"
 
 case "${1:-}" in
     run)

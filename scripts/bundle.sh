@@ -3,6 +3,38 @@
 #
 # The bundle is assembled and signed in a temporary folder. In an iCloud-synced checkout the File
 # Provider tags files with Finder info at any moment, and codesign refuses such files as detritus.
+#
+# SCRATCH names SwiftPM's build folder: .build for the free app, .build-pro with Smorza Pro built in.
+
+# smorza_pro_checkout: prints the Smorza Pro checkout to build in, or nothing for the free app.
+# SMORZA_PRO_PATH names it, or ../smorza-pro holds it; SMORZA_PRO=0 builds the free app either way.
+smorza_pro_checkout() {
+    [[ "${SMORZA_PRO:-}" == 0 ]] && return
+    local path="${SMORZA_PRO_PATH:-}"
+    if [[ -z "$path" && -f ../smorza-pro/Package.swift ]]; then
+        path=../smorza-pro
+    fi
+    [[ -z "$path" ]] && return
+    if [[ ! -f "$path/Package.swift" ]]; then
+        echo "SMORZA_PRO_PATH=$path holds no Swift package" >&2
+        return 1
+    fi
+    (cd "$path" && pwd)
+}
+
+# use_variant <Smorza Pro checkout or nothing>: sets what SwiftPM and make_app read for that build. Smorza Pro
+# keeps its own build folder, so switching between the two builds neither one again from scratch, and it finds
+# SmorzaKit in this checkout.
+use_variant() {
+    if [[ -n "$1" ]]; then
+        export SMORZA_PRO_PATH="$1" SMORZA_PATH="$PWD" SCRATCH=.build-pro
+    else
+        unset SMORZA_PRO_PATH SMORZA_PATH
+        export SCRATCH=.build
+    fi
+    # The compiler writes the App Intents values there whichever build runs.
+    mkdir -p .build
+}
 
 # make_app <binary> <Sparkle.framework> [resource bundles...]: prints the path of a new, unsigned
 # Smorza.app in a temporary folder.
@@ -20,8 +52,9 @@ make_app() {
     cp -X Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
     # The packages built into the app are MIT licensed, and their notices travel with every copy.
     mkdir -p "$app/Contents/Resources/Licenses"
-    cp -X .build/checkouts/Sparkle/LICENSE "$app/Contents/Resources/Licenses/Sparkle.txt"
-    cp -X .build/checkouts/KeyboardShortcuts/license "$app/Contents/Resources/Licenses/KeyboardShortcuts.txt"
+    cp -X "${SCRATCH:-.build}/checkouts/Sparkle/LICENSE" "$app/Contents/Resources/Licenses/Sparkle.txt"
+    cp -X "${SCRATCH:-.build}/checkouts/KeyboardShortcuts/license" \
+        "$app/Contents/Resources/Licenses/KeyboardShortcuts.txt"
     make_intents_metadata "$app"
     make_localizations "$app"
     # SwiftPM resource bundles (a package's localized strings) go where Bundle.module looks first;
