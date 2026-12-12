@@ -68,6 +68,10 @@ final class ExtensionHost: SmorzaHost {
         model.applyProfile(profile)
     }
 
+    func saveProfile(named name: String) -> UUID? {
+        model.saveProfile(named: name, mutesOtherApps: false)
+    }
+
     func tint(ofApp key: String) -> NSColor? {
         guard let icon = model.entries.first(where: { $0.id == key })?.icon,
             let tint = model.appTints.tint(for: key, icon: icon)

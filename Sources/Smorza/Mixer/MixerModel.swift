@@ -427,10 +427,11 @@ final class MixerModel {
     }
 
     /// Saves the mix as it is now: every app in the mixer with its volume, mute and output. A profile
-    /// with the same name is replaced, so saving "Gaming" again updates it.
-    func saveProfile(named name: String, mutesOtherApps: Bool, trigger: ProfileTrigger? = nil) {
+    /// with the same name is replaced, so saving "Gaming" again updates it. Returns the profile's id.
+    @discardableResult
+    func saveProfile(named name: String, mutesOtherApps: Bool, trigger: ProfileTrigger? = nil) -> UUID? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard !trimmed.isEmpty else { return nil }
         let existing = profiles.first { $0.name.localizedCaseInsensitiveCompare(trimmed) == .orderedSame }
         let mix = currentMix()
         var outputs: [String: ProfileOutput] = [:]
@@ -453,6 +454,7 @@ final class MixerModel {
         builtInExtension?.hostDidUse(.profiles)
         profilesChanged()
         builtInExtension?.profileDidSave(id: profile.id)
+        return profile.id
     }
 
     func applyProfile(_ profile: Profile) {
