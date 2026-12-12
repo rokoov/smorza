@@ -156,6 +156,7 @@ disappears, helpers show under their own names.
 | `Sources/Smorza/App` | Entry point, menu bar icon and panel, shortcuts, links, login item, updates, logging |
 | `Resources/*.xcstrings` | Every string and its German, French, Croatian and Japanese translation |
 | `Checks/MixerCoreChecks` | Checks for `MixerCore`, run by `scripts/check.sh` |
+| `SmorzaKit` | The protocols an extension built into the app implements: sound processing per app, panel rows, settings tabs |
 
 ## Performance
 
