@@ -5,7 +5,7 @@ import SwiftUI
 struct SettingsView: View {
     static let width: CGFloat = 460
 
-    let model: MixerModel
+    @Bindable var model: MixerModel
     let updater: Updater
     let onShowWelcome: () -> Void
 
@@ -14,13 +14,15 @@ struct SettingsView: View {
         if tabs.isEmpty {
             general
         } else {
-            TabView {
+            TabView(selection: $model.settingsTab) {
                 general
                     .tabItem { Label("General", systemImage: "gearshape") }
+                    .tag(MixerModel.generalSettingsTab)
                 ForEach(tabs) { tab in
                     tab.content
                         .frame(width: Self.width)
                         .tabItem { Label(tab.title, systemImage: tab.systemImage) }
+                        .tag(tab.id)
                 }
             }
         }

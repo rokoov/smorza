@@ -40,6 +40,10 @@ final class MixerModel {
     private(set) var volumeScale = VolumeScale.standard
     /// Saved mixes and their shortcuts, where the built-in extension unlocks them.
     private(set) var isProfilesEnabled = false
+    /// The settings window's tab, when the built-in extension adds tabs: the window's own settings, or one of the
+    /// extension's by id.
+    var settingsTab = MixerModel.generalSettingsTab
+    static let generalSettingsTab = "general"
     let volumeKeys = VolumeKeys()
     let meters = MeterLevels()
     /// Each app's colour, for sliders tinted with it.

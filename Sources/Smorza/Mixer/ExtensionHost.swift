@@ -80,7 +80,10 @@ final class ExtensionHost: SmorzaHost {
         model.processingChanged(for: key)
     }
 
-    func showSettings() {
+    func showSettings(tab: String?) {
+        if let tab {
+            model.settingsTab = tab
+        }
         openSettings()
     }
 }

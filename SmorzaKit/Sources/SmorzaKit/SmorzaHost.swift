@@ -25,5 +25,12 @@ public protocol SmorzaHost: AnyObject {
     /// Whether the extension processes one app's sound changed: Smorza routes the app or lets it go. A route that
     /// stays keeps its processor.
     func processingDidChange(forApp key: String)
-    func showSettings()
+    /// Opens the settings window on the extension's tab with this id, or on the tab the user left it at.
+    func showSettings(tab: String?)
+}
+
+extension SmorzaHost {
+    public func showSettings() {
+        showSettings(tab: nil)
+    }
 }
