@@ -24,12 +24,15 @@ final class ExtensionHost: SmorzaHost {
                 volume: entry.volume,
                 isMuted: entry.isMuted,
                 isPlaying: entry.isPlaying,
-                isRunning: entry.isRunning
+                isRunning: entry.isRunning,
+                outputDeviceUID: entry.outputDeviceUID
             )
         }
     }
 
     var targetApp: String? { model.targetApp() }
+
+    var appsUsingMicrophone: Set<String> { model.appsUsingMicrophone }
 
     func setVolume(_ volume: Double, ofApp key: String) {
         model.setVolume(volume, for: key)

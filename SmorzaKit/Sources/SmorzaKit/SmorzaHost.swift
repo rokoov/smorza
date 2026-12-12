@@ -8,6 +8,9 @@ public protocol SmorzaHost: AnyObject {
     var apps: [HostApp] { get }
     /// The app the playing-app shortcuts change now, if any.
     var targetApp: String? { get }
+    /// Apps recording from a microphone now, by key, whether or not the mixer lists them: helpers count for their
+    /// app, so a call in a browser tab names the browser.
+    var appsUsingMicrophone: Set<String> { get }
     func setVolume(_ volume: Double, ofApp key: String)
     func setMuted(_ isMuted: Bool, ofApp key: String)
     var isMuteAllOn: Bool { get }

@@ -14,6 +14,9 @@ final class ProcessTap {
     let label: String
     let outputDevice: AudioObjectID
     let deviceUID: String
+    /// Devices that play the app as well; `outputDevice` stays the clock.
+    let extraOutputDevices: [AudioObjectID]
+    let extraDeviceUIDs: [String]
     private(set) var processObjectIDs: [AudioObjectID]
     private(set) var isRunning = false
 
@@ -30,15 +33,22 @@ final class ProcessTap {
         label: String,
         processObjectIDs: [AudioObjectID],
         outputDevice: AudioObjectID,
+        extraOutputDevices: [AudioObjectID] = [],
         gain: Float,
         processor: (any AudioProcessor)? = nil
     ) throws {
         self.label = label
         self.processObjectIDs = processObjectIDs
         self.outputDevice = outputDevice
+        self.extraOutputDevices = extraOutputDevices
         deviceUID = try outputDevice.readString(kAudioDevicePropertyDeviceUID)
+        extraDeviceUIDs = try extraOutputDevices.map { try $0.readString(kAudioDevicePropertyDeviceUID) }
         let tapUUID = UUID()
-        let parts = try Self.makeTapAndAggregate(of: processObjectIDs, tapUUID: tapUUID, outputDeviceUID: deviceUID)
+        let parts = try Self.makeTapAndAggregate(
+            of: processObjectIDs,
+            tapUUID: tapUUID,
+            outputDeviceUIDs: [deviceUID] + extraDeviceUIDs
+        )
         self.tapUUID = tapUUID
         tapID = parts.tapID
         aggregateID = parts.aggregateID
@@ -48,7 +58,9 @@ final class ProcessTap {
             tapBufferIndex: parts.tapStreamIndex,
             gain: gain,
             sampleRate: Self.sampleRate(of: outputDevice),
-            processor: processor
+            processor: processor,
+            outputStreamsPerDevice: extraOutputDevices.isEmpty
+                ? [] : PrivateAggregateDevice.outputStreamCounts(of: parts.aggregateID)
         )
         do {
             try createIOProc()
@@ -127,7 +139,7 @@ final class ProcessTap {
     private static func makeTapAndAggregate(
         of processObjectIDs: [AudioObjectID],
         tapUUID: UUID,
-        outputDeviceUID: String
+        outputDeviceUIDs: [String]
     ) throws -> (tapID: AudioObjectID, aggregateID: AudioObjectID, tapStreamIndex: Int) {
         var tapID = AudioObjectID.unknown
         var aggregateID = AudioObjectID.unknown
@@ -136,7 +148,7 @@ final class ProcessTap {
             try check(AudioHardwareCreateProcessTap(description, &tapID), "Creating the tap")
             aggregateID = try PrivateAggregateDevice.make(
                 name: "Smorza route",
-                outputDeviceUID: outputDeviceUID,
+                outputDeviceUIDs: outputDeviceUIDs,
                 tapUUID: tapUUID
             )
             return (tapID, aggregateID, try PrivateAggregateDevice.tapStreamIndex(of: aggregateID))

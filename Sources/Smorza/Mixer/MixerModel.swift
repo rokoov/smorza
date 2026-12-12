@@ -653,6 +653,12 @@ final class MixerModel {
         identities = clients.mapValues { resolver.identity(for: $0) }
         resolver.forget(allBut: Set(clients.values.map(\.pid)))
         syncRoutes()
+        builtInExtension?.hostAppsDidChange()
+    }
+
+    /// Apps recording from a microphone now, by key, listed in the mixer or not.
+    var appsUsingMicrophone: Set<String> {
+        Set(monitor.clients.values.filter(\.isUsingInput).compactMap { identities[$0.objectID]?.key })
     }
 
     private func syncRoutes() {
@@ -680,6 +686,7 @@ final class MixerModel {
                     label: app.identity.name,
                     processObjectIDs: app.processObjectIDs,
                     outputDevice: app.outputDeviceID,
+                    extraOutputDevices: app.extraOutputDeviceIDs,
                     gain: app.volume.gain,
                     isPlaying: app.isPlaying,
                     isWanted: canRoute && app.needsRoute
@@ -706,6 +713,7 @@ final class MixerModel {
             let device = output.device(withUID: deviceUID)
             var volume = settings.volume(on: deviceUID)
             volume.volume = volumeScale.clamped(volume.volume)
+            let extraOutputs = extraOutputDevices(for: key, besides: deviceUID)
             return AppAudio(
                 identity: identity,
                 clients: clientsByKey[key, default: []],
@@ -715,12 +723,23 @@ final class MixerModel {
                 outputDeviceID: device?.id ?? output.deviceID,
                 outputDeviceUID: deviceUID,
                 outputSymbol: device?.symbolName ?? output.symbolName,
+                extraOutputDeviceIDs: extraOutputs,
                 needsRoute: settings.needsRoute(
                     systemOutputUID: output.deviceUID,
                     connectedUIDs: connected,
                     scale: volumeScale
-                ) || builtInExtension?.processesAudio(ofApp: key) == true
+                ) || !extraOutputs.isEmpty || builtInExtension?.processesAudio(ofApp: key) == true
             )
+        }
+    }
+
+    /// The connected devices the extension also plays the app on, without the one it plays on anyway.
+    private func extraOutputDevices(for key: String, besides deviceUID: String) -> [AudioObjectID] {
+        guard let uids = builtInExtension?.additionalOutputs(forApp: key), !uids.isEmpty else { return [] }
+        var seen: Set<String> = [deviceUID]
+        return uids.compactMap { uid in
+            guard seen.insert(uid).inserted else { return nil }
+            return output.device(withUID: uid)?.id
         }
     }
 

@@ -174,6 +174,43 @@ do {
     }
 }
 
+// Several output devices: each gets left and right on its own first channels.
+do {
+    let frames = 4
+    let input = TestBuffers(channelsPerBuffer: [2], frames: frames) { _, _, channel in channel == 0 ? 0.2 : 0.6 }
+
+    let twoStereo = TestBuffers(channelsPerBuffer: [2, 2], frames: frames, fill: { _, _, _ in 5 })
+    run(TapRenderer(tapBufferIndex: 0, gain: 1, outputStreamsPerDevice: [1, 1]), input: input, output: twoStereo)
+    expect(nearlyEqual(twoStereo.sample(buffer: 0, frame: 2, channel: 0), 0.2), "first device: left")
+    expect(nearlyEqual(twoStereo.sample(buffer: 0, frame: 2, channel: 1), 0.6), "first device: right")
+    expect(nearlyEqual(twoStereo.sample(buffer: 1, frame: 2, channel: 0), 0.2), "second device: left on its own first")
+    expect(nearlyEqual(twoStereo.sample(buffer: 1, frame: 2, channel: 1), 0.6), "second device: right")
+
+    let oneDevice = TestBuffers(channelsPerBuffer: [2, 2], frames: frames, fill: { _, _, _ in 5 })
+    run(TapRenderer(tapBufferIndex: 0, gain: 1), input: input, output: oneDevice)
+    expect(oneDevice.sample(buffer: 1, frame: 2, channel: 0) == 0, "one device: its later stream stays silent")
+
+    // A split speaker pair, then a mono device.
+    let mixed = TestBuffers(channelsPerBuffer: [1, 1, 1], frames: frames, fill: { _, _, _ in 5 })
+    run(TapRenderer(tapBufferIndex: 0, gain: 1, outputStreamsPerDevice: [2, 1]), input: input, output: mixed)
+    expect(nearlyEqual(mixed.sample(buffer: 0, frame: 1, channel: 0), 0.2), "split device: first stream is left")
+    expect(nearlyEqual(mixed.sample(buffer: 1, frame: 1, channel: 0), 0.6), "split device: second stream is right")
+    expect(nearlyEqual(mixed.sample(buffer: 2, frame: 1, channel: 0), 0.4), "mono second device gets the average")
+
+    let surroundAndStereo = TestBuffers(channelsPerBuffer: [4, 2], frames: frames, fill: { _, _, _ in 5 })
+    run(
+        TapRenderer(tapBufferIndex: 0, gain: 1, outputStreamsPerDevice: [1, 1]),
+        input: input,
+        output: surroundAndStereo
+    )
+    expect(surroundAndStereo.sample(buffer: 0, frame: 0, channel: 3) == 0, "surround device: extra channels silent")
+    expect(nearlyEqual(surroundAndStereo.sample(buffer: 1, frame: 0, channel: 1), 0.6), "stereo device after it")
+
+    for buffers in [input, twoStereo, oneDevice, mixed, surroundAndStereo] {
+        buffers.release()
+    }
+}
+
 // No input at all writes silence instead of leaving stale samples.
 do {
     let input = TestBuffers(channelsPerBuffer: [], frames: 4)

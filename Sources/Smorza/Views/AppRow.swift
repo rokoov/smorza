@@ -80,11 +80,15 @@ struct AppRow: View {
             if !extraMenuItems.isEmpty {
                 Divider()
                 ForEach(extraMenuItems) { item in
-                    Button(action: item.action) {
-                        if let symbol = item.systemImage {
-                            Label(item.title, systemImage: symbol)
-                        } else {
-                            Text(item.title)
+                    if item.children.isEmpty {
+                        ExtensionMenuButton(item: item)
+                    } else {
+                        Menu {
+                            ForEach(item.children) { child in
+                                ExtensionMenuButton(item: child)
+                            }
+                        } label: {
+                            ExtensionMenuLabel(item: item)
                         }
                     }
                 }
@@ -114,5 +118,34 @@ struct AppRow: View {
 
     private func setPosition(_ position: Double) {
         onVolume(scale.volume(atPosition: position))
+    }
+}
+
+/// One of the extension's context menu items: a command, or a setting with a checkmark while it is on.
+private struct ExtensionMenuButton: View {
+    let item: AppMenuItem
+
+    var body: some View {
+        if item.isChecked {
+            Toggle(isOn: Binding(get: { true }, set: { _ in item.action() })) {
+                ExtensionMenuLabel(item: item)
+            }
+        } else {
+            Button(action: item.action) {
+                ExtensionMenuLabel(item: item)
+            }
+        }
+    }
+}
+
+private struct ExtensionMenuLabel: View {
+    let item: AppMenuItem
+
+    var body: some View {
+        if let symbol = item.systemImage {
+            Label(item.title, systemImage: symbol)
+        } else {
+            Text(item.title)
+        }
     }
 }

@@ -42,7 +42,8 @@ final class AudioProcessMonitor {
                 objectID: objectID,
                 pid: pid,
                 bundleID: bundleID,
-                isPlaying: objectID.readBool(kAudioProcessPropertyIsRunningOutput)
+                isPlaying: objectID.readBool(kAudioProcessPropertyIsRunningOutput),
+                isUsingInput: objectID.readBool(kAudioProcessPropertyIsRunningInput)
             )
         }
         return clients
@@ -52,9 +53,11 @@ final class AudioProcessMonitor {
         let next = Self.snapshot(reusing: clients)
         for objectID in next.keys where playingListeners[objectID] == nil {
             // macOS announces IsRunning but changes IsRunningOutput without a notification
-            // (checked on macOS 26.3), so either one triggers a fresh read of every client.
-            playingListeners[objectID] = [kAudioProcessPropertyIsRunning, kAudioProcessPropertyIsRunningOutput].map {
-                selector in
+            // (checked on macOS 26.3), so any of them triggers a fresh read of every client.
+            playingListeners[objectID] = [
+                kAudioProcessPropertyIsRunning, kAudioProcessPropertyIsRunningOutput,
+                kAudioProcessPropertyIsRunningInput,
+            ].map { selector in
                 PropertyListener(objectID, selector) { [weak self] in
                     self?.refreshPlaying()
                 }
@@ -70,14 +73,16 @@ final class AudioProcessMonitor {
         onChange?()
     }
 
-    /// Re-reads whether each client is playing. Also called on a timer, since a process that is
-    /// already doing input can start output without any notification at all.
+    /// Re-reads whether each client is playing and recording. Also called on a timer, since a process
+    /// that is already doing input can start output without any notification at all.
     func refreshPlaying() {
         var changed = false
         for (objectID, client) in clients {
             let isPlaying = objectID.readBool(kAudioProcessPropertyIsRunningOutput)
-            guard isPlaying != client.isPlaying else { continue }
+            let isUsingInput = objectID.readBool(kAudioProcessPropertyIsRunningInput)
+            guard isPlaying != client.isPlaying || isUsingInput != client.isUsingInput else { continue }
             clients[objectID]?.isPlaying = isPlaying
+            clients[objectID]?.isUsingInput = isUsingInput
             changed = true
         }
         if changed { onChange?() }

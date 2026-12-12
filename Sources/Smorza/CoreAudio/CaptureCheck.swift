@@ -88,7 +88,7 @@ final class CaptureCheck {
 
         aggregateID = try PrivateAggregateDevice.make(
             name: "Smorza capture check",
-            outputDeviceUID: try outputDevice.readString(kAudioDevicePropertyDeviceUID),
+            outputDeviceUIDs: [try outputDevice.readString(kAudioDevicePropertyDeviceUID)],
             tapUUID: description.uuid
         )
         let tapStreamIndex = try PrivateAggregateDevice.tapStreamIndex(of: aggregateID)
