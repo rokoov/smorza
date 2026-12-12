@@ -1,6 +1,7 @@
 import CoreAudio
 import Foundation
 import Observation
+import SmorzaKit
 
 /// Builds, starts, stops and removes the routes: one muted tap per turned-down app, played back at
 /// the app's volume on the app's output device.
@@ -35,6 +36,9 @@ final class RouteManager {
     @ObservationIgnored var onRetry: (() -> Void)?
     /// Tells the owner a route went away on its own (removed after a delay).
     @ObservationIgnored var onRoutesChanged: (() -> Void)?
+    /// Asked for each route it builds: a processor for the app's sound, given the app's key and the route's
+    /// sample rate, or nil to play it at its volume alone.
+    @ObservationIgnored var makeProcessor: (@MainActor (_ key: String, _ sampleRate: Double) -> (any AudioProcessor)?)?
 
     @ObservationIgnored private var routes: [String: ProcessTap] = [:]
     @ObservationIgnored private var requests: [String: Request] = [:]
@@ -174,7 +178,8 @@ final class RouteManager {
                 label: request.label,
                 processObjectIDs: request.processObjectIDs,
                 outputDevice: request.outputDevice,
-                gain: request.gain
+                gain: request.gain,
+                processor: makeProcessor?(request.key, ProcessTap.sampleRate(of: request.outputDevice))
             )
             routes[request.key] = route
             let processCount = request.processObjectIDs.count

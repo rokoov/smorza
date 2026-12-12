@@ -1,6 +1,7 @@
 import CoreAudio
 import Foundation
 import MixerCore
+import SmorzaKit
 
 setvbuf(stdout, nil, _IONBF, 0)
 
@@ -213,6 +214,96 @@ do {
     run(untouched, input: quiet, output: output)
     expect(output.sample(buffer: 0, frame: 7, channel: 0) == 0.3, "quiet audio at 100% passes bit for bit")
     for buffers in [loud, output, quiet] {
+        buffers.release()
+    }
+}
+
+/// Multiplies every sample and remembers what it was handed, for the processor checks.
+final class ScalingProcessor: AudioProcessor {
+    let factor: Float
+    private(set) var framesSeen = 0
+    private(set) var channelCounts: Set<Int> = []
+    private(set) var calls = 0
+
+    init(factor: Float) {
+        self.factor = factor
+    }
+
+    func process(_ samples: UnsafeMutablePointer<Float>, frameCount: Int, channelCount: Int) {
+        calls += 1
+        framesSeen += frameCount
+        channelCounts.insert(channelCount)
+        for index in 0..<(frameCount * channelCount) {
+            samples[index] *= factor
+        }
+    }
+}
+
+// A processor changes the sound before the gain, and the limiter still has the last word.
+do {
+    let frames = 64
+    let input = TestBuffers(channelsPerBuffer: [2], frames: frames) { _, _, channel in channel == 0 ? 0.3 : -0.2 }
+    let output = TestBuffers(channelsPerBuffer: [2], frames: frames)
+    let doubling = ScalingProcessor(factor: 2)
+    let renderer = TapRenderer(tapBufferIndex: 0, gain: 0.5, processor: doubling)
+    run(renderer, input: input, output: output)
+    expect(
+        nearlyEqual(output.sample(buffer: 0, frame: 9, channel: 0), 0.3)
+            && nearlyEqual(output.sample(buffer: 0, frame: 9, channel: 1), -0.2),
+        "a processor that doubles, then half the gain: the tap comes out as it went in"
+    )
+    expect(nearlyEqual(renderer.takePeak(), 0.6), "the meter reads the processed sound")
+    expect(doubling.channelCounts == [2], "the processor gets the tap's channels")
+
+    let loud = ScalingProcessor(factor: 8)
+    let limited = TapRenderer(tapBufferIndex: 0, gain: 1, processor: loud)
+    run(limited, input: input, output: output)
+    var loudest: Float = 0
+    for frame in 0..<frames {
+        loudest = max(loudest, abs(output.sample(buffer: 0, frame: frame, channel: 0)))
+    }
+    expect(loudest <= TapRenderer.ceiling + 1e-6, "what a processor adds stays under the ceiling: \(loudest)")
+
+    let unchanged = TapRenderer(tapBufferIndex: 0, gain: 1, processor: ScalingProcessor(factor: 1))
+    run(unchanged, input: input, output: output)
+    expect(
+        output.sample(buffer: 0, frame: 3, channel: 0) == 0.3 && output.sample(buffer: 0, frame: 3, channel: 1) == -0.2,
+        "a processor that changes nothing passes the sound bit for bit"
+    )
+    input.release()
+    output.release()
+}
+
+// Buffers longer than the processor's room go through it in pieces, every frame once.
+do {
+    let frames = TapRenderer.scratchSamples * 2 + 77
+    let input = TestBuffers(channelsPerBuffer: [2], frames: frames) { _, frame, _ in frame % 3 == 0 ? 0.4 : 0.1 }
+    let output = TestBuffers(channelsPerBuffer: [2], frames: frames)
+    let halving = ScalingProcessor(factor: 0.5)
+    run(TapRenderer(tapBufferIndex: 0, gain: 1, processor: halving), input: input, output: output)
+    expect(halving.framesSeen == frames, "every frame is processed once: \(halving.framesSeen) of \(frames)")
+    expect(halving.calls > 1, "a long buffer goes in pieces")
+    var matches = true
+    for frame in [0, 1, TapRenderer.scratchSamples / 2, TapRenderer.scratchSamples / 2 + 1, frames - 1] {
+        matches =
+            matches
+            && nearlyEqual(output.sample(buffer: 0, frame: frame, channel: 1), (frame % 3 == 0 ? 0.4 : 0.1) * 0.5)
+    }
+    expect(matches, "frames on both sides of a piece's edge come out processed")
+
+    let mono = TestBuffers(channelsPerBuffer: [1], frames: 32) { _, _, _ in 0.25 }
+    let monoOutput = TestBuffers(channelsPerBuffer: [2], frames: 32)
+    let monoProcessor = ScalingProcessor(factor: 2)
+    run(TapRenderer(tapBufferIndex: 0, gain: 1, processor: monoProcessor), input: mono, output: monoOutput)
+    expect(monoProcessor.channelCounts == [1], "a mono tap reaches the processor as one channel")
+    expect(nearlyEqual(monoOutput.sample(buffer: 0, frame: 5, channel: 1), 0.5), "and plays on both sides")
+
+    let silent = TestBuffers(channelsPerBuffer: [], frames: 0)
+    let untouchedProcessor = ScalingProcessor(factor: 2)
+    run(TapRenderer(tapBufferIndex: 0, gain: 1, processor: untouchedProcessor), input: silent, output: monoOutput)
+    expect(untouchedProcessor.calls == 0, "without tap input the processor is not called")
+    expect(monoOutput.sample(buffer: 0, frame: 5, channel: 0) == 0, "and the output is silent")
+    for buffers in [input, output, mono, monoOutput, silent] {
         buffers.release()
     }
 }

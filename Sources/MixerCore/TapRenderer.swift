@@ -1,8 +1,10 @@
 import CoreAudio
 import Foundation
+import SmorzaKit
 
 /// Copies one tapped stereo stream into a device's output buffers at a given gain, through a peak
-/// limiter so a boosted app never clips.
+/// limiter so a boosted app never clips. An optional processor changes the sound first, so the
+/// limiter also catches what it adds.
 ///
 /// `render` runs on the HAL's real-time IO thread, so it never allocates, locks or calls into
 /// Objective-C. The target gain and the peak meter are single aligned 32-bit floats shared with
@@ -16,6 +18,8 @@ public final class TapRenderer {
     /// Gain gap the release closes in one step, 0.009 dB: inaudible. A release step near 1 stalls
     /// once gap × step drops under half a Float ulp, which happens below about 0.0009 at 192 kHz.
     private static let releaseSnap: Float = 0.001
+    /// Samples the processor works on at a time: 1024 stereo frames. Longer buffers go in pieces.
+    public static let scratchSamples = 2048
 
     /// Index of the tap's stream among the aggregate device's input buffers. The output device's
     /// own input streams (a headset microphone) come first, then the tap.
@@ -26,8 +30,16 @@ public final class TapRenderer {
     private let releaseStep: Float
     private var currentGain: Float
     private var limiterGain: Float = 1
+    private let processor: (any AudioProcessor)?
+    /// The processor's copy of the tap, allocated only when there is a processor.
+    private let scratch: UnsafeMutablePointer<Float>?
 
-    public init(tapBufferIndex: Int, gain: Float, sampleRate: Double = 48_000) {
+    public init(
+        tapBufferIndex: Int,
+        gain: Float,
+        sampleRate: Double = 48_000,
+        processor: (any AudioProcessor)? = nil
+    ) {
         self.tapBufferIndex = tapBufferIndex
         targetGain = .allocate(capacity: 1)
         targetGain.initialize(to: max(0, gain))
@@ -35,11 +47,20 @@ public final class TapRenderer {
         peakLevel.initialize(to: 0)
         currentGain = max(0, gain)
         releaseStep = Float(1 - exp(-1 / (max(sampleRate, 1) * Self.releaseTime)))
+        self.processor = processor
+        if processor != nil {
+            let scratch = UnsafeMutablePointer<Float>.allocate(capacity: Self.scratchSamples)
+            scratch.initialize(repeating: 0, count: Self.scratchSamples)
+            self.scratch = scratch
+        } else {
+            scratch = nil
+        }
     }
 
     deinit {
         targetGain.deallocate()
         peakLevel.deallocate()
+        scratch?.deallocate()
     }
 
     public var gain: Float {
@@ -74,7 +95,6 @@ public final class TapRenderer {
                 sourceFrames = Int(tap.mDataByteSize) / (MemoryLayout<Float>.size * sourceChannels)
             }
         }
-        trackPeak(source, sampleCount: sourceFrames * sourceChannels)
 
         var totalChannels = 0
         var frames = 0
@@ -86,15 +106,63 @@ public final class TapRenderer {
             }
         }
         let step = frames > 0 ? (endGain - startGain) / Float(frames) : 0
+        let ramp = Ramp(startGain: startGain, step: step, totalChannels: totalChannels)
 
-        for frame in 0..<frames {
-            let gain = startGain + step * Float(frame + 1)
+        guard let processor, let scratch, let source, sourceChannels <= Self.scratchSamples else {
+            trackPeak(source, sampleCount: sourceFrames * sourceChannels)
+            let tap = Source(samples: source, channels: sourceChannels, firstFrame: 0, endFrame: sourceFrames)
+            renderFrames(0..<frames, from: tap, ramp: ramp, into: outputs)
+            return
+        }
+        // The processor changes a copy of the tap, a piece at a time, and the gain and limiter read the copy.
+        let chunkFrames = max(1, Self.scratchSamples / sourceChannels)
+        var chunkStart = 0
+        while chunkStart < frames {
+            let chunkEnd = min(chunkStart + chunkFrames, frames)
+            let sourceEnd = min(chunkEnd, sourceFrames)
+            if sourceEnd > chunkStart {
+                let sampleCount = (sourceEnd - chunkStart) * sourceChannels
+                scratch.update(from: source + chunkStart * sourceChannels, count: sampleCount)
+                processor.process(scratch, frameCount: sourceEnd - chunkStart, channelCount: sourceChannels)
+                trackPeak(scratch, sampleCount: sampleCount)
+            }
+            let copy = Source(samples: scratch, channels: sourceChannels, firstFrame: chunkStart, endFrame: sourceEnd)
+            renderFrames(chunkStart..<chunkEnd, from: copy, ramp: ramp, into: outputs)
+            chunkStart = chunkEnd
+        }
+    }
+
+    /// Where `renderFrames` reads the app's audio: `samples` holds frames `firstFrame..<endFrame`.
+    private struct Source {
+        let samples: UnsafeMutablePointer<Float>?
+        let channels: Int
+        let firstFrame: Int
+        let endFrame: Int
+    }
+
+    /// The gain across one buffer, which moves from the last buffer's gain to the new one.
+    private struct Ramp {
+        let startGain: Float
+        let step: Float
+        let totalChannels: Int
+    }
+
+    @inline(__always)
+    private func renderFrames(
+        _ range: Range<Int>,
+        from source: Source,
+        ramp: Ramp,
+        into outputs: UnsafeMutableAudioBufferListPointer
+    ) {
+        let totalChannels = ramp.totalChannels
+        for frame in range {
+            let gain = ramp.startGain + ramp.step * Float(frame + 1)
             var left: Float = 0
             var right: Float = 0
-            if let source, frame < sourceFrames {
-                left = source[frame * sourceChannels] * gain
-                right =
-                    (sourceChannels > 1 ? source[frame * sourceChannels + 1] : source[frame * sourceChannels]) * gain
+            if let samples = source.samples, frame < source.endFrame {
+                let index = (frame - source.firstFrame) * source.channels
+                left = samples[index] * gain
+                right = (source.channels > 1 ? samples[index + 1] : samples[index]) * gain
             }
             let reduction = limit(peak: max(abs(left), abs(right)))
             left *= reduction
