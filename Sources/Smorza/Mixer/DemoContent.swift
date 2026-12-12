@@ -46,7 +46,7 @@ enum DemoContent {
             icon: NSWorkspace.shared.icon(forFile: "/Applications/Spotify.app"),
             volume: 0.75,
             isMuted: false,
-            scale: ProFeatures.volumeScale
+            scale: .standard
         )
     }
 

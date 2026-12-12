@@ -48,6 +48,16 @@ enum PanelSnapshot {
                     as: "settings-\(name)",
                     in: directory
                 )
+                for tab in model.extensionSettingsTabs {
+                    write(
+                        render(
+                            tab.content.frame(width: SettingsView.width).fixedSize(horizontal: false, vertical: true),
+                            appearance: appearance
+                        ),
+                        as: "settings-\(tab.id)-\(name)",
+                        in: directory
+                    )
+                }
                 for (index, step) in WelcomeStep.allCases.enumerated() {
                     write(
                         render(
