@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor
 final class SettingsWindow: NSObject {
     /// Taller settings scroll inside the window, which keeps to a small screen.
-    private static let height: CGFloat = 620
+    static let height: CGFloat = 620
 
     private let makeContent: () -> SettingsView
     private var window: NSWindow?
