@@ -1,6 +1,40 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "NSAppleEventsUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza fragt Musik und Spotify, welcher Titel läuft, um Titel und Interpret neben den Wiedergabetasten zu zeigen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza asks Music and Spotify which song is playing, to show its title and artist next to the play controls."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza demande à Musique et à Spotify quel morceau est en lecture, pour afficher son titre et son artiste à côté des commandes de lecture."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza pita Glazbu i Spotify koja pjesma svira kako bi uz kontrole reprodukcije pokazala njezin naslov i izvođača."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生コントロールの横に曲名とアーティストを表示するため、Smorza は「ミュージック」と Spotify に再生中の曲を問い合わせます。"
+          }
+        }
+      }
+    },
     "NSAudioCaptureUsageDescription": {
       "localizations": {
         "de": {

@@ -43,6 +43,8 @@
     <string>Q3+j55KCXAVBI7TtPh+6JAegCSlMSQGc3TeFFCro3JU=</string>
     <key>SUEnableAutomaticChecks</key>
     <true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Smorza asks Music and Spotify which song is playing, to show its title and artist next to the play controls.</string>
     <key>NSAudioCaptureUsageDescription</key>
     <string>Smorza plays each app's sound through itself so it can change that app's volume. Nothing is recorded or saved.</string>
     <key>NSMicrophoneUsageDescription</key>
