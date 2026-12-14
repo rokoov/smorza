@@ -7,6 +7,21 @@
     <language>en</language>
     <!-- scripts/appcast.sh adds each release below this line, newest first -->
     <item>
+      <title>Version 0.5.1</title>
+      <pubDate>Sat, 12 Dec 2026 23:08:56 +0000</pubDate>
+      <sparkle:version>8</sparkle:version>
+      <sparkle:shortVersionString>0.5.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.4</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/rokoov/smorza/releases/tag/v0.5.1</sparkle:fullReleaseNotesLink>
+      <description sparkle:descriptionFormat="plain-text"><![CDATA[Smorza 0.5.1
+
+- Smorza Ring: every slice has a short name under its icon, so you can see what it does before you pick it
+- The output and profile rings show the name of each device and profile
+
+The Ring is part of Smorza Pro. Try it free for 3 days in Settings › Smorza Pro.]]></description>
+      <enclosure url="https://github.com/rokoov/smorza/releases/download/v0.5.1/Smorza-0.5.1.zip" type="application/octet-stream" sparkle:edSignature="m0iWXupAqnJcbflEILqBaGNwqBwSVuiI4RYGEzW5iCZMFR0/UJR5pZuGZOmiDzhN1zXbDwwJg2D+oFBkGMROCg==" length="4093914" />
+    </item>
+    <item>
       <title>Version 0.5.0</title>
       <pubDate>Sat, 12 Dec 2026 20:26:49 +0000</pubDate>
       <sparkle:version>7</sparkle:version>
