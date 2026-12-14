@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 (2026-12-14)
+
+New:
+
+- Smorza Pro: the Smorza Ring shows a short name under each slice's icon (Mute, Mute All, Output, Profiles, Play,
+  Night and the rest), and the output and profile rings show the name of each device and profile.
+
 ## 0.5.0 (2026-12-12)
 
 New:
