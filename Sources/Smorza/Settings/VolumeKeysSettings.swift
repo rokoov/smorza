@@ -22,7 +22,7 @@ struct VolumeKeysSettings: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if !volumeKeys.isTrusted {
-                    AccessibilityHint()
+                    AccessibilityHint(volumeKeys: volumeKeys)
                 }
             }
         }

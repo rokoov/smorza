@@ -36,6 +36,13 @@ final class VolumeKeys {
         }
     }
 
+    /// Asks macOS again, from the hint in Settings: this puts Smorza back in the Accessibility list after the user
+    /// removed it there, so it can be turned on again.
+    func askAgain() {
+        guard isEnabled else { return }
+        activate(askingForPermission: true)
+    }
+
     private func activate(askingForPermission: Bool) {
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): askingForPermission] as CFDictionary
         isTrusted = AXIsProcessTrustedWithOptions(options)
