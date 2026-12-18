@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.2 (2026-12-18)
+
+Fixed:
+
+- Updates keep Smorza's permissions (#42). Smorza is now signed with its own certificate instead of ad hoc, so
+  macOS knows each new version is the same app and keeps Accessibility and System Audio Recording. After this one
+  update you may need to allow Accessibility once more, and on macOS 27 System Audio Recording; after that they
+  stay. Reported by Shigeto (@9demaio1964).
+- When Smorza is switched on under Accessibility but still goes without the permission, it now says how to fix it:
+  remove Smorza from the list with − and turn it on again. This shows in the volume keys settings and, with Smorza
+  Pro, in the media keys question, the Smorza Ring settings and the tour.
+
 ## 0.5.1 (2026-12-14)
 
 New:
