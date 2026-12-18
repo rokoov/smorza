@@ -903,6 +903,34 @@
         }
       }
     },
+    "If Smorza is already on in the list, remove it with − and turn it on again. macOS sometimes keeps the old permission after an update.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist Smorza in der Liste schon eingeschaltet, entferne es mit − und schalte es wieder ein. Nach einem Update behält macOS manchmal die alte Berechtigung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si Smorza est déjà activé dans la liste, supprimez-le avec − puis réactivez-le. Après une mise à jour, macOS conserve parfois l’ancienne autorisation."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako je Smorza na popisu već uključena, uklonite je gumbom − i ponovno je uključite. macOS nakon ažuriranja ponekad zadrži staro dopuštenje."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smorza がリストですでにオンになっている場合は、「−」ボタンで削除してから、もう一度オンにしてください。アップデート後、macOS が古い許可を保持していることがあります。"
+          }
+        }
+      }
+    },
     "Ignore %@": {
       "localizations": {
         "de": {
