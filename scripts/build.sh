@@ -3,8 +3,9 @@
 #   scripts/build.sh           build only
 #   scripts/build.sh run       build and launch from build/
 #   scripts/build.sh install   build, copy to /Applications and launch
-# SIGN_IDENTITY picks a signing certificate, used with the hardened runtime; without one the app
-# is signed ad hoc.
+# SIGN_IDENTITY picks a signing certificate, used with the hardened runtime. SELF_SIGN_IDENTITY signs
+# with the certificate releases use (docs/RELEASING.md), so macOS keeps a rebuilt copy's permissions.
+# Without either the app is signed ad hoc.
 # Smorza Pro is built in when its checkout is at ../smorza-pro or SMORZA_PRO_PATH names it;
 # SMORZA_PRO=0 builds the free app anyway.
 set -euo pipefail

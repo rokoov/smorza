@@ -119,14 +119,18 @@ make_localizations() {
     mkdir -p "$resources/en.lproj"
 }
 
-# sign <path> [codesign options]: signs one item with SIGN_IDENTITY, the hardened runtime and a
-# secure timestamp, as notarization requires, or ad hoc without an identity. Ad hoc builds leave the
-# runtime off: its library validation would refuse the ad hoc signed Sparkle.framework.
+# sign <path> [codesign options]: signs one item. With SIGN_IDENTITY, a Developer ID, it adds the
+# hardened runtime and a secure timestamp, as notarization requires. With SELF_SIGN_IDENTITY, the
+# self-signed certificate releases are signed with (docs/RELEASING.md), it leaves both out: they only
+# matter to Apple's notary. With neither it signs ad hoc. Without a Developer ID the runtime stays off,
+# since its library validation would refuse a Sparkle.framework that no Apple team signed.
 sign() {
     local path=$1
     shift
     if [[ -n "${SIGN_IDENTITY:-}" ]]; then
         codesign --force --sign "$SIGN_IDENTITY" --options runtime --timestamp "$@" "$path"
+    elif [[ -n "${SELF_SIGN_IDENTITY:-}" ]]; then
+        codesign --force --sign "$SELF_SIGN_IDENTITY" --timestamp=none "$@" "$path"
     else
         codesign --force --sign - "$@" "$path"
     fi

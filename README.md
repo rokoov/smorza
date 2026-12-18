@@ -177,8 +177,9 @@ and 0.3% in the mixer. The level meters only run while the panel is open.
 - An app sent to a device in the mixer plays there even if the app picked another device in its own settings;
   one left on the system default but turned down follows the system default the same way
 - Other audio routing tools (Background Music, SoundSource, Loopback) can fight over the same apps
-- Smorza is signed ad hoc rather than with an Apple Developer ID, so macOS may ask for its permissions again
-  after an update (Accessibility, if you use the volume keys)
+- Updating from 0.5.1 or earlier, you may need to allow Accessibility once more, and on macOS 27 System Audio
+  Recording, since those versions were signed ad hoc. From 0.5.2 on, Smorza has its own certificate and macOS
+  keeps both through updates
 
 ## Smorza Pro
 
