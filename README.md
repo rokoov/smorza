@@ -1,84 +1,142 @@
-# Smorza
+<img src="Resources/AppIcon-preview.png" width="160" height="160" alt="Smorza app icon" align="left"/>
 
-<img src="Resources/AppIcon-preview.png" width="96" align="right" alt="">
+<h3>Smorza</h3>
 
-A free, open source menu bar app that gives every Mac app its own volume slider and mute button, like the volume
-mixer on Windows. Nothing to install besides the app: no audio driver, no kernel extension. It uses the Core Audio
-process taps that macOS 14.4 and later provide. Smorza was called Volume Mixer until 0.2.1.
-[smorza.app](https://smorza.app)
+Give every app on your Mac its own volume slider, mute button and output device, like the volume mixer on Windows.
+No audio driver, no kernel extension: it lives in your menu bar and uses the process taps built into macOS 14.4
+and later. Free and open source.
 
-An optional one-time unlock, [Smorza Pro](#smorza-pro), adds a ring under the pointer, an equalizer for each app,
-boost and automation.
+<a href="https://smorza.app/download?from=github"><img src="docs/download-badge.svg" alt="Download Smorza for macOS" height="52"/></a>
 
-- A slider and a mute button for each app that plays sound, and the output device's own volume on top
-- An output device per app: Spotify on the speakers, Discord in the AirPods. Point at an app's row and pick the
-  device from the button that appears next to its slider, or right-click the row. If the device goes away the app
-  plays on the default output, and it moves back when the device returns
-- Volumes are remembered per app and per device: 40% on the speakers, 100% in the headphones
-- Level meters under the sliders of the apps that go through the mixer, while the panel is open; a small dot
-  marks the apps that play without it
-- Pin an app (right-click its row) to keep it in the list while it is quiet or not even running, so it can be set
-  before it plays. Playing apps come first, then pinned ones, then the ones that played last
-- Scroll over a row to change its volume; a focused slider moves 5% with the arrow keys, 1% with Shift. Every
-  slider and button has a VoiceOver label
-- Option-click an app's speaker to play it solo; Option-click again to bring the others back
-- Ignore an app (right-click its row) and Smorza leaves its sound alone and stops listing it. Settings lists
-  ignored apps, with a way back
-- A Notifications & alerts row for the system's alert volume, the one in System Settings > Sound
-- An output priority list in Settings: the first connected device in your order becomes the output, each
-  device keeps its own volume, and a small overlay says where sound went ("AirPods Pro, 40%")
-- Mute All, from the panel or with Control-Option-M anywhere; pressing it again gives every app its own mute
-  back. While it is on, the menu bar icon is crossed out
-- Shortcuts you record in Settings: open or close the mixer, also over a full-screen app, and turn the playing
-  app up or down 5% or mute it. The playing app is the one that started playing last, or the app in front when
-  nothing plays
-- The volume keys can change the playing app instead of the whole Mac, with a small overlay showing its level;
-  Option + the keys still change the Mac's volume (needs the Accessibility permission, asked for when you turn
-  it on in Settings)
-- Actions for the Shortcuts app and `smorza://` links for Terminal and Raycast (see
-  [Shortcuts and links](#shortcuts-and-links))
-- Browsers and Electron apps play sound from helper processes; those fold into their app (Chrome, Safari, Discord)
-- Apps at 100% on the default output are never touched. Only apps you turn down, mute, send to another device or
-  use a Smorza Pro feature on go through the mixer
-- A welcome window explains the one permission Smorza needs before macOS asks for it
-- Updates itself: checks once a day and asks before installing
-- Settings, behind the gear in the panel: open at login, shortcuts, the volume keys, the output order, ignored
-  apps, sliders in each app's colour, the output volume in the menu bar, updates
-- Liquid Glass on macOS 26 and later
-- In English, German, French, Croatian and Japanese (thanks to Shigeto)
-- Universal app for Apple silicon and Intel Macs
+<br clear="all"/>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img src="docs/screenshot-light.png" width="376" alt="The Smorza panel: output volume on top, a slider and mute button per app, and the output devices">
-</picture>
+<p align="center">
+  <a href="https://github.com/rokoov/smorza/releases/latest"><img src="https://img.shields.io/github/v/release/rokoov/smorza?style=for-the-badge&labelColor=1c1c1e&color=5B4BDB&logo=github&logoColor=white" alt="Latest release"></a>
+  <a href="https://github.com/rokoov/smorza/releases"><img src="https://img.shields.io/github/downloads/rokoov/smorza/total?style=for-the-badge&labelColor=1c1c1e&color=3a3a3c" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3a3a3c?style=for-the-badge&labelColor=1c1c1e" alt="License: MIT"></a>
+  <a href="https://www.apple.com/macos/"><img src="https://img.shields.io/badge/macOS-14.4%2B-3a3a3c?style=for-the-badge&labelColor=1c1c1e&logo=apple&logoColor=white" alt="macOS 14.4 or later"></a>
+  <a href="https://ko-fi.com/rokoodev"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?style=for-the-badge&labelColor=1c1c1e&logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
+</p>
+
+<p align="center">
+  <a href="https://smorza.app">smorza.app</a> · <a href="#install">Install</a> · <a href="#features">Features</a> · <a href="#smorza-pro">Smorza Pro</a> · <a href="#shortcuts-and-links">Shortcuts and links</a> · <a href="#debugging">Debugging</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+    <img src="docs/screenshot-light.png" width="376" alt="The Smorza panel: output volume on top, a slider and mute button per app, and the output devices">
+  </picture>
+</p>
 
 ## Install
 
-Needs macOS 14.4 Sonoma or later.
+**Homebrew** (recommended)
 
-1. Download `Smorza-<version>.dmg` from [smorza.app](https://smorza.app) or [Releases](../../releases). Open it
-   and drag **Smorza** to **Applications**.
-2. Open Smorza. It is not notarized by Apple yet, so the first launch needs one extra step:
-   - macOS 15 Sequoia and later: open Smorza once and close the warning. Then go to **System Settings →
-     Privacy & Security** and click **Open Anyway**.
-   - macOS 14 Sonoma: right-click Smorza in Applications, choose **Open**, then **Open** again.
-3. A welcome window explains the one permission Smorza needs. Click **Continue**, and when macOS asks to let
-   Smorza record system audio, click **Allow**: that is how an app's sound reaches the mixer. Nothing is
-   recorded or saved. The only network traffic is the daily update check, which reads the release feed on
-   smorza.app, and the license check if you activate Smorza Pro.
-4. Click the sliders icon in the menu bar to open the mixer.
+```sh
+brew install --cask rokoov/smorza/smorza
+```
+
+**Manual:** download `Smorza-<version>.dmg` from [smorza.app](https://smorza.app) or [Releases](../../releases),
+open it and drag **Smorza** to **Applications**.
+
+Smorza is not notarized by Apple yet, so the first launch needs one extra step:
+
+- **macOS 15 Sequoia and later:** open Smorza once and close the warning. Then go to **System Settings → Privacy &
+  Security** and click **Open Anyway**.
+- **macOS 14 Sonoma:** right-click Smorza in Applications, choose **Open**, then **Open** again.
 
 From then on Smorza updates itself: it checks once a day and asks before installing.
 
-With [Homebrew](https://brew.sh): `brew install --cask rokoov/smorza/smorza`
+## Quick start
 
-Coming from Volume Mixer: open Smorza once and it takes over your volumes and devices. Then quit Volume Mixer and
-move it to the Trash. macOS asks for the audio permission again, because the app has a new name.
+1. Open Smorza. A welcome window explains the one permission it needs.
+2. Click **Continue**, and when macOS asks to let Smorza record system audio, click **Allow**. That is how an app's
+   sound reaches the mixer. Nothing is recorded or saved. The only network traffic is the daily update check,
+   which reads the release feed on smorza.app, and the license check if you activate Smorza Pro.
+3. Click the sliders icon in the menu bar. Every app that plays sound shows up with its own slider.
 
-If you clicked Don't Allow, turn Smorza on under **System Settings → Privacy & Security → Screen & System
-Audio Recording → System Audio Recording Only** and press **Try Again** in the panel. Until then every app plays
-at full volume.
+That's it. Apps you leave at 100% on the default output are never touched.
+
+> **Tip:** point at an app's row and pick a device from the button next to its slider to send just that app
+> somewhere else: Spotify on the speakers, Discord in the AirPods.
+
+If you clicked Don't Allow, turn Smorza on under **System Settings → Privacy & Security → Screen & System Audio
+Recording → System Audio Recording Only** and press **Try Again** in the panel. Until then every app plays at full
+volume.
+
+Coming from Volume Mixer (Smorza's name until 0.2.1): open Smorza once and it takes over your volumes and devices.
+Then quit Volume Mixer and move it to the Trash. macOS asks for the audio permission again, because the app has a
+new name.
+
+## Features
+
+### 🎚 Volume
+
+- **Per-app volume and mute**, with the output device's own volume on top
+- **Remembered per app and per device:** 40% on the speakers, 100% in the headphones
+- **Level meters** under the sliders of the apps that go through the mixer, while the panel is open; a small dot
+  marks the apps that play without it
+- **Solo:** Option-click an app's speaker to play only that app; Option-click again to bring the others back
+- **Mute All** from the panel or with Control-Option-M anywhere; pressing it again gives every app its own mute
+  back. While it is on, the menu bar icon is crossed out
+- **Notifications & alerts** row for the system's alert volume, the one in System Settings → Sound
+
+### 🔀 Outputs
+
+- **An output device per app.** Point at an app's row and pick the device from the button next to its slider, or
+  right-click the row. If the device goes away the app plays on the default output, and moves back when it returns
+- **Output priority list** in Settings: the first connected device in your order becomes the output, each device
+  keeps its own volume, and a small overlay says where sound went ("AirPods Pro, 40%")
+
+### 📌 Your list
+
+- **Pin an app** (right-click its row) to keep it listed while it is quiet or not even running, so you can set it
+  before it plays. Playing apps come first, then pinned ones, then the ones that played last
+- **Ignore an app** and Smorza leaves its sound alone and stops listing it. Settings lists ignored apps, with a way
+  back
+- **Helper processes fold into their app:** Chrome, Safari, Discord and other browsers and Electron apps show as one
+  row
+
+### ⌨️ Keyboard and automation
+
+- **Shortcuts you record** in Settings: open or close the mixer (also over a full-screen app), and turn the playing
+  app up or down 5% or mute it. The playing app is the one that started playing last, or the app in front when
+  nothing plays
+- **Volume keys for the playing app** instead of the whole Mac, with a small overlay showing its level; Option + the
+  keys still change the Mac's volume (needs the Accessibility permission, asked for when you turn it on)
+- **Scroll over a row** to change its volume; a focused slider moves 5% with the arrow keys, 1% with Shift
+- **Shortcuts app actions** and **`smorza://` links** for Terminal, Raycast and Alfred (see
+  [Shortcuts and links](#shortcuts-and-links))
+
+### 🖥 The app
+
+- **Open at login**, sliders in each app's colour, the output volume in the menu bar
+- **Updates itself:** checks once a day and asks before installing
+- **Liquid Glass** on macOS 26 and later
+- **VoiceOver labels** on every slider and button
+- **In English, German, French, Croatian and Japanese** (thanks to Shigeto)
+- **Universal app** for Apple silicon and Intel Macs
+
+## Smorza Pro
+
+The mixer is free and open source, and stays that way. Smorza Pro is an optional one-time unlock for **$3.99**, with
+a free 3-day trial and no account:
+
+- 💍 **Smorza Ring:** hold Control-Option-Space and a ring opens under the pointer, to mute an app, change its output
+  or switch a profile
+- 🎛 **An equalizer for each app**, with presets and your own
+- 🔊 **Boost** quiet apps up to 200%, with a limiter so nothing clips
+- 📞 **Auto-ducking:** other apps turn down while a call app uses the microphone, and come back after
+- 🗂 **Profiles:** save a mix and switch to it by shortcut, from the ring, when a device connects or when an app opens
+- 🌙 **Night mode and loudness match**, several outputs at once, balance and mono, and play, pause and skip in the
+  panel
+
+Smorza Pro is built into Smorza from [smorza.app](https://smorza.app) and the GitHub releases: start the trial or
+enter a license in **Settings → Smorza Pro**. Its code is not open source and is not in this repository, so a build
+from these sources is the free mixer. Activating a license sends the key, the Mac's name and model and the app
+version to Polar, the store that sells Smorza Pro, and Smorza checks the license with Polar again from time to
+time. The trial needs no network.
 
 ## Shortcuts and links
 
@@ -106,6 +164,13 @@ log says why (see [Debugging](#debugging)).
 - **Raycast**: create a Quicklink with the link as its address and give it a hotkey. `{argument}` in the link asks
   for a value each time: `smorza://set-volume?app=com.spotify.client&volume={argument}`
 - **Shortcuts**: add **Open URLs** with the link, or use the Smorza actions directly
+
+## Contributing
+
+- **Star this repo** to help others find Smorza
+- **Report a bug or ask for a feature:** [open an issue](../../issues), with the diagnostics from
+  [Debugging](#debugging) if something goes wrong
+- **Translate:** every string lives in `Resources/Localizable.xcstrings`
 
 ## Build from source
 
@@ -180,24 +245,11 @@ and 0.3% in the mixer. The level meters only run while the panel is open.
 - Smorza is signed ad hoc rather than with an Apple Developer ID, so macOS may ask for its permissions again
   after an update (Accessibility, if you use the volume keys)
 
-## Smorza Pro
+## Requirements
 
-The mixer is free and open source, and stays that way. Smorza Pro is an optional one-time unlock for $3.99, with
-a free 3-day trial and no account:
-
-- Smorza Ring: hold Control-Option-Space and a ring opens under the pointer, to mute an app, change its output or
-  switch a profile
-- An equalizer for each app, with presets and your own
-- Boost quiet apps up to 200%, with a limiter so nothing clips
-- Auto-ducking: other apps turn down while a call app uses the microphone, and come back after
-- Profiles: save a mix and switch to it by shortcut, from the ring, when a device connects or when an app opens
-- Night mode and loudness match, several outputs at once, balance and mono, and play, pause and skip in the panel
-
-Smorza Pro is built into Smorza from [smorza.app](https://smorza.app) and the GitHub releases: start the trial or
-enter a license in **Settings → Smorza Pro**. Its code is not open source and is not in this repository, so a
-build from these sources is the free mixer. Activating a license sends the key, the Mac's name and model and the
-app version to Polar, the store that sells Smorza Pro, and Smorza checks the license with Polar again from time to
-time. The trial needs no network.
+- macOS 14.4 Sonoma or later, on Apple silicon or Intel
+- The System Audio Recording permission (asked for on first launch)
+- Accessibility, only if you let the volume keys change the playing app
 
 ## Roadmap
 
