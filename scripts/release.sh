@@ -3,8 +3,12 @@
 # image for the website, both for a GitHub Release.
 #   scripts/release.sh    -> build/Smorza-<version>.zip and build/Smorza-<version>.dmg
 #
+#   Signed with the "Smorza Self-Signed" certificate from the login keychain (docs/RELEASING.md), so
+#   macOS keeps System Audio Recording and Accessibility across updates. Gatekeeper still blocks
+#   downloaded copies until the user allows them once. ADHOC=1 signs ad hoc instead, on purpose only:
+#   every Mac then asks for the permissions again after the update.
 #   SIGN_IDENTITY="Developer ID Application: <name> (<team>)" signs with that certificate and the
-#   hardened runtime; without it the app is signed ad hoc and Gatekeeper blocks downloaded copies.
+#   hardened runtime instead.
 #   NOTARY_PROFILE=<profile> then has Apple notarize the zip, staples the ticket to the app and zips
 #   it again, and does the same for the disk image. The profile is saved once with
 #   `xcrun notarytool store-credentials` (docs/RELEASING.md).
@@ -30,6 +34,25 @@ fi
 if [[ -n "${TRIAL_TEST:-}" ]]; then
     echo "TRIAL_TEST makes a test build: unset it for a release" >&2
     exit 1
+fi
+# The certificate every release is signed with, by its SHA-1: macOS keeps an app's permissions for as long as
+# its signature names the same certificate, so a release signed with any other one would reset them on every Mac.
+self_signed_name="Smorza Self-Signed"
+self_signed_sha1=77E58BA6C8F92C3627FE048E1701EABFDCDF648B
+if [[ -z "${SIGN_IDENTITY:-}" && "${ADHOC:-}" != 1 ]]; then
+    identities=$(security find-identity -p codesigning)
+    if ! grep -q "$self_signed_sha1" <<<"$identities"; then
+        if grep -q "\"$self_signed_name\"" <<<"$identities"; then
+            echo "The keychain's \"$self_signed_name\" is not the one releases are signed with" \
+                "($self_signed_sha1): import its backup (docs/RELEASING.md)" >&2
+        else
+            echo "\"$self_signed_name\" is not in the keychain: import its backup (docs/RELEASING.md)," \
+                "or set ADHOC=1 to sign ad hoc and have every Mac ask for its permissions again" >&2
+        fi
+        exit 1
+    fi
+    SELF_SIGN_IDENTITY=$self_signed_sha1
+    echo "Signing with \"$self_signed_name\" ($self_signed_sha1)"
 fi
 pro=$(smorza_pro_checkout)
 if [[ -z "$pro" ]]; then
@@ -101,6 +124,16 @@ fi
 staged=$(make_app "$joined" "$sparkle" ${resources[@]+"${resources[@]}"})
 rm -rf "$work"
 sign_app "$staged"
+if [[ -n "${SELF_SIGN_IDENTITY:-}" ]]; then
+    # The requirement macOS checks permissions against has to name the app and the certificate, not this build alone.
+    requirement=$(codesign -d -r - "$staged" 2>&1)
+    leaf=$(tr 'A-F' 'a-f' <<<"$self_signed_sha1")
+    expected="designated => identifier \"com.rokoov.smorza\" and certificate leaf = H\"$leaf\""
+    grep -qF "$expected" <<<"$requirement" || {
+        echo "The app's designated requirement does not name the certificate: $requirement" >&2
+        exit 1
+    }
+fi
 
 # Zipped from the clean, signed copy, before it lands in a folder that may be synced.
 zip="build/Smorza-$version.zip"
