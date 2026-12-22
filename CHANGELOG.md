@@ -2,6 +2,10 @@
 
 ## 0.5.2 (2026-12-18)
 
+Changed:
+
+- Smorza Pro's settings read more naturally in Japanese, in wording suggested by Shigeto (@9demaio1964).
+
 Fixed:
 
 - Updates keep Smorza's permissions (#42). Smorza is now signed with its own certificate instead of ad hoc, so
